@@ -1,0 +1,130 @@
+rules_version = '2';
+
+// Regras PROPOSTAS para o projeto texstetsadf-gs1r7g (app Flutter e app Next no mesmo banco).
+// Não estão publicadas: o README diz como testar e o que conferir antes de publicar.
+// O papel vem de User/{uid}.nivel_acesso e a conta precisa estar ativa (status == true).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function caminhoEu() {
+      return /databases/$(database)/documents/User/$(request.auth.uid);
+    }
+    function eu() {
+      return get(caminhoEu()).data;
+    }
+    function ativo() {
+      return logado() && exists(caminhoEu()) && eu().get('status', false) == true;
+    }
+    function nivel() {
+      return eu().get('nivel_acesso', '');
+    }
+    // "Teste" é a conta de QA: entra nas três áreas.
+    function admin() {
+      return ativo() && nivel() in ['Administrador', 'Teste'];
+    }
+    function gestor() {
+      return ativo() && nivel() in ['Gestor de vídeos', 'Teste'];
+    }
+    function equipe() {
+      return admin() || gestor();
+    }
+    function parceiro() {
+      return ativo() && nivel() in ['Usuário', 'Teste'];
+    }
+    // Comparação direta (sem .get) para as consultas "where user == eu" serem aceitas.
+    function meu(campo) {
+      return ativo() && resource.data[campo] == caminhoEu();
+    }
+    function soMuda(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    match /User/{uid} {
+      // O Flutter consulta o próprio cadastro com "where uid == <uid>": por isso a 2ª condição.
+      allow read: if (logado() && (request.auth.uid == uid || resource.data.uid == request.auth.uid)) || equipe();
+      // Conta nova só pelo admin (sem autocadastro público; corrige B-S4).
+      allow create: if admin();
+      // A própria pessoa ativa muda só perfil, termo e último acesso.
+      allow update: if admin()
+        || (logado() && request.auth.uid == uid
+            && resource.data.get('status', false) == true
+            && soMuda(['display_name', 'phone_number', 'photo_url', 'termosImagem',
+                       'data_aceite_termo', 'termos_versao', 'ultimo_login']));
+      // Desativar em vez de apagar (recomendação 14.2, item 5).
+      allow delete: if false;
+    }
+
+    match /Video/{id} {
+      allow read: if equipe() || meu('user');
+      allow create: if parceiro()
+        && request.resource.data.user == caminhoEu()
+        && request.resource.data.status == 'Pendente';
+      allow update: if admin()
+        || (gestor()
+            && resource.data.status.lower() in ['aceito', 'editando']
+            && request.resource.data.status in ['editando', 'editado', 'Recusado']
+            && soMuda(['status', 'data_edicao', 'link', 'link_final', 'rede', 'data_programada',
+                       'categoria', 'data_entrega', 'motivo_recusa', 'historico_status']));
+      allow delete: if admin();
+    }
+
+    match /sugestao_videos/{id} {
+      allow read: if admin() || meu('user');
+      allow create, delete: if admin();
+      allow update: if admin() || (meu('user') && soMuda(['feito']));
+    }
+
+    // Relatório do parceiro: o admin mantém, o parceiro lê o que é dele.
+    match /rede_social/{id} {
+      allow read: if admin() || meu('user');
+      allow write: if admin();
+    }
+    match /ticket/{id} {
+      allow read: if admin() || meu('user');
+      allow write: if admin();
+    }
+    match /receita_parceiros/{id} {
+      allow read: if admin() || meu('user');
+      allow write: if admin();
+    }
+    match /deveres_parceiro/{id} {
+      allow read: if admin() || meu('user');
+      allow write: if admin();
+    }
+
+    // Catálogos: qualquer conta ativa lê; o admin mantém. Categorias também pelo gestor.
+    match /produtos/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+    match /produtos_ticket/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+    match /especialidade/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+    match /tipo_usuario/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+    match /regiao_atuacao/{id} {
+      allow read: if ativo();
+      allow write: if admin();
+    }
+    match /categoriaVideo/{id} {
+      allow read: if ativo();
+      allow write: if equipe();
+    }
+
+    // Coleção órfã do app antigo: só leitura para o admin.
+    match /relatorio_user/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+  }
+}

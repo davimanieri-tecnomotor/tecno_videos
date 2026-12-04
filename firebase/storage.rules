@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Regras PROPOSTAS para o Storage. Não estão publicadas: ver o README.
+// Tudo de uma conta fica em users/{uid}/…: vídeos brutos (uploads/), foto (perfil/) e contrato (contrato/).
+// O dono escreve na própria pasta; o admin escreve e apaga em qualquer pasta (corrige B-S6 e o
+// "admin não consegue apagar arquivo do parceiro" da seção 6.4 do mapa).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function eu() {
+      return firestore.get(/databases/(default)/documents/User/$(request.auth.uid)).data;
+    }
+    function admin() {
+      return logado()
+        && eu().get('status', false) == true
+        && eu().get('nivel_acesso', '') in ['Administrador', 'Teste'];
+    }
+    function dono(uid) {
+      return logado() && request.auth.uid == uid;
+    }
+
+    match /{todos=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{uid}/{todos=**} {
+      // As telas usam URL de download (com token), que não passa por estas regras.
+      allow read: if logado();
+      // Até 2 GB por arquivo, o mesmo limite da tela de envio.
+      allow create, update: if (dono(uid) || admin()) && request.resource.size < 2 * 1024 * 1024 * 1024;
+      allow delete: if dono(uid) || admin();
+    }
+  }
+}
