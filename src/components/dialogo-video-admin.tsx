@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Check, Trash2, UserRound, X } from "lucide-react";
+import { Check, Trash2, X } from "lucide-react";
 import { aprovarVideo, excluirVideo, recusarVideo, removerArquivoDoVideo } from "@/lib/acoes";
 import { STATUS } from "@/lib/status";
 import type { Usuario, Video } from "@/lib/tipos";
 import { useUsuario } from "./auth-provider";
 import { DetalheVideo } from "./detalhe-video";
 import { DialogoRecusa } from "./dialogo-recusa";
-import { AreaTexto, Botao, Campo, classeBotao } from "./ui/base";
+import { AreaTexto, Botao, Campo } from "./ui/base";
 import { Dialogo, useConfirmar } from "./ui/dialogo";
 import { useToast } from "./ui/toast";
 import { rotaFicha } from "@/lib/caminho";
 
-/** F4: análise do vídeo pelo admin. Aceitar, recusar com motivo, excluir arquivo ou o vídeo inteiro. */
+/** F4: análise do vídeo pelo admin. Aprovar, recusar com motivo, excluir arquivo ou o vídeo inteiro. */
 export function DialogoVideoAdmin({ video, dono, aoFechar }: { video: Video | null; dono: Usuario | null; aoFechar: () => void }) {
   const eu = useUsuario();
   const toast = useToast();
@@ -32,7 +31,7 @@ export function DialogoVideoAdmin({ video, dono, aoFechar }: { video: Video | nu
     setGravando(true);
     try {
       await aprovarVideo(v, eu.id, observacoes);
-      toast.sucesso(`"${v.tema}" aceito. Ele vai para o quadro de edição.`);
+      toast.sucesso(`"${v.tema}" aprovado. Agora está na fila da edição.`);
       aoFechar();
     } catch (e) {
       toast.erro(e);
@@ -44,7 +43,7 @@ export function DialogoVideoAdmin({ video, dono, aoFechar }: { video: Video | nu
   async function recusar(motivo: string) {
     try {
       await recusarVideo(v, eu.id, motivo, "admin");
-      toast.sucesso(`"${v.tema}" recusado. O parceiro vê o motivo.`);
+      toast.sucesso(`"${v.tema}" recusado. O parceiro vê o motivo na aba Vídeos.`);
       aoFechar();
       return true;
     } catch (e) {
@@ -96,41 +95,47 @@ export function DialogoVideoAdmin({ video, dono, aoFechar }: { video: Video | nu
 
   return (
     <>
-      <Dialogo aberto aoFechar={aoFechar} titulo="Análise do vídeo" largura="xl" bloqueado={gravando}>
+      <Dialogo
+        aberto
+        aoFechar={aoFechar}
+        titulo={pendente ? "Análise do vídeo" : "Vídeo"}
+        largura="xl"
+        bloqueado={gravando}
+        rodape={
+          <>
+            <Botao variante="fantasma" className="mr-auto text-tm-red!" icone={<Trash2 />} onClick={excluir} disabled={gravando}>
+              Excluir vídeo
+            </Botao>
+            {pendente ? (
+              <>
+                <Botao variante="perigo" icone={<X />} onClick={() => setRecusando(true)} disabled={gravando}>
+                  Recusar
+                </Botao>
+                <Botao variante="sucesso" icone={<Check />} onClick={aprovar} carregando={gravando}>
+                  Aprovar
+                </Botao>
+              </>
+            ) : (
+              <Botao variante="secundario" onClick={aoFechar}>
+                Fechar
+              </Botao>
+            )}
+          </>
+        }
+      >
         <DetalheVideo
           video={v}
           dono={dono}
           mostrarDono
+          linkDono={dono ? rotaFicha(dono.id) : undefined}
           aoRemoverArquivo={removerArquivo}
+          ocultarObservacoes={pendente}
           extra={
             pendente && (
-              <Campo rotulo="Observações para a edição" ajuda="Vão junto com o vídeo aceito para o gestor.">
+              <Campo rotulo="Observações para a edição" ajuda="Começa com o que o parceiro escreveu no envio. Vai junto com o vídeo aprovado para o gestor.">
                 {(id, desc) => <AreaTexto id={id} aria-describedby={desc} value={observacoes} onChange={(e) => setObs({ id: v.id, texto: e.target.value })} />}
               </Campo>
             )
-          }
-          acoes={
-            <>
-              {dono && (
-                <Link href={rotaFicha(dono.id)} className={classeBotao("fantasma")}>
-                  <UserRound aria-hidden className="size-4" />
-                  Ficha do parceiro
-                </Link>
-              )}
-              <Botao variante="secundario" icone={<Trash2 className="size-4" />} onClick={excluir} disabled={gravando}>
-                Excluir vídeo
-              </Botao>
-              {pendente && (
-                <>
-                  <Botao variante="perigo" icone={<X className="size-4" />} onClick={() => setRecusando(true)} disabled={gravando}>
-                    Recusar
-                  </Botao>
-                  <Botao variante="sucesso" icone={<Check className="size-4" />} onClick={aprovar} carregando={gravando}>
-                    Aceitar
-                  </Botao>
-                </>
-              )}
-            </>
           }
         />
       </Dialogo>

@@ -50,14 +50,6 @@ export function numero(v: number): string {
   return NUMERO.format(Number.isFinite(v) ? v : 0);
 }
 
-/** "Bom dia" até 12h, "Boa tarde" até 18h, depois "Boa noite". */
-export function saudacao(agora = new Date()): string {
-  const h = agora.getHours();
-  if (h < 12) return "Bom dia";
-  if (h < 18) return "Boa tarde";
-  return "Boa noite";
-}
-
 /** "Hoje", "Ontem", "há N dias" ou "Nunca acessou". */
 export function ultimoAcesso(d: Date | null | undefined): string {
   const n = diasDesde(d);

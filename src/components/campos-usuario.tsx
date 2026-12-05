@@ -20,7 +20,7 @@ export const FICHA_VAZIA: CamposFicha = {
 };
 
 const DESCRICAO_PAPEL: Record<string, string> = {
-  "Usuário": "Parceiro: envia vídeos e vê metas e benefícios.",
+  "Usuário": "Envia vídeos e vê metas e benefícios.",
   Administrador: "Aprova vídeos e administra parceiros e cadastros.",
   "Gestor de vídeos": "Edita os vídeos aceitos e entrega o link final.",
   Teste: "Conta de QA: acessa todas as áreas.",
@@ -36,8 +36,8 @@ export function CamposUsuario({ valor, aoMudar }: { valor: CamposFicha; aoMudar:
   const papelConhecido = (NIVEIS_ACESSO as readonly string[]).includes(valor.nivel_acesso);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="flex flex-col gap-5">
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <Campo rotulo="Nome" obrigatorio>
           {(id) => <Entrada id={id} value={valor.display_name} onChange={(e) => set("display_name", e.target.value)} />}
         </Campo>
@@ -49,7 +49,9 @@ export function CamposUsuario({ valor, aoMudar }: { valor: CamposFicha; aoMudar:
             <Selecao id={id} aria-describedby={desc} value={valor.nivel_acesso} onChange={(e) => set("nivel_acesso", e.target.value)}>
               {!papelConhecido && <option value={valor.nivel_acesso}>{valor.nivel_acesso || "Sem perfil"}</option>}
               {NIVEIS_ACESSO.map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>
+                  {n === "Usuário" ? "Parceiro" : n}
+                </option>
               ))}
             </Selecao>
           )}
@@ -76,10 +78,10 @@ export function CamposUsuario({ valor, aoMudar }: { valor: CamposFicha; aoMudar:
             </Selecao>
           )}
         </Campo>
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Situação da conta</span>
-          <label className="flex h-10 items-center gap-3 text-sm">
-            <input type="checkbox" className="size-4 accent-tm-primary" checked={valor.status} onChange={(e) => set("status", e.target.checked)} />
+        <div className="flex flex-col gap-1.5">
+          <span className="font-cond text-[13px] leading-none font-semibold tracking-[0.06em] text-tm-black uppercase">Situação da conta</span>
+          <label className="flex h-11 cursor-pointer items-center gap-3 text-[15px] text-tm-black">
+            <input type="checkbox" className="size-[18px] accent-tm-primary" checked={valor.status} onChange={(e) => set("status", e.target.checked)} />
             {valor.status ? "Ativa: pode entrar no sistema" : "Desativada: o login é bloqueado"}
           </label>
         </div>

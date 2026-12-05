@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { clsx } from "clsx";
-import { ChevronRight, CircleCheck, CircleHelp, CirclePlay, CircleX, Clock, ExternalLink, Scissors, ThumbsUp, type LucideIcon } from "lucide-react";
-import { ETAPA, ETAPAS, chaveEtapa, frase, linkFinal, type ChaveEtapa } from "@/lib/etapas";
+import { ChevronRight, CircleCheck, CircleHelp, CirclePlay, CircleX, Clock, ExternalLink, Scissors, ThumbsUp, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { ETAPA, ETAPAS, chaveEtapa, espera, frase, linkFinal, type ChaveEtapa } from "@/lib/etapas";
+import { dias } from "@/lib/formato";
 import type { Video } from "@/lib/tipos";
 import { classeLink } from "./ui/base";
 import { Tag, type TomTag } from "./ui/tag";
@@ -122,5 +123,106 @@ export function ItemVideo({
         </a>
       )}
     </li>
+  );
+}
+
+/**
+ * Há quantos dias o vídeo está na etapa. Acima do limite combinado (LIMITE_DIAS) vira tag âmbar
+ * com o triângulo; abaixo, texto simples. `curto` some com o texto quando está no prazo (só a data aparece).
+ */
+export function DiasNaEtapa({ video, curto }: { video: Video; curto?: boolean }) {
+  const e = espera(video);
+  if (!e) return null;
+  if (e.atrasado) {
+    return (
+      <Tag tom="alerta" icone={TriangleAlert}>
+        {dias(e.dias)}
+      </Tag>
+    );
+  }
+  return (
+    <span className={clsx(curto ? "text-[13px] text-tm-text-secondary" : "font-cond text-sm font-semibold tracking-[0.03em] text-tm-text")}>
+      {e.dias === 0 ? "hoje" : dias(e.dias)}
+    </span>
+  );
+}
+
+export interface ItemFluxo {
+  chave: ChaveEtapa;
+  quantidade: number;
+  /** Quem está com o vídeo nessa etapa ("Na fila do gestor"). */
+  quem: string;
+  nota?: React.ReactNode;
+  /** A nota é um alerta (prazo estourado): ganha o triângulo laranja. */
+  alerta?: boolean;
+  href: string;
+  /** A etapa que depende de quem está olhando ("Sua vez"). */
+  suaVez?: boolean;
+}
+
+/**
+ * Faixa do painel do admin: as 5 etapas em sequência, com a quantidade de vídeos em cada uma,
+ * setas entre elas e Recusados à parte. Cada célula abre a lista de vídeos já filtrada.
+ */
+export function FluxoEtapas({ itens, className }: { itens: ItemFluxo[]; className?: string }) {
+  const sequencia = itens.filter((i) => ETAPA[i.chave].n !== null);
+  const fora = itens.filter((i) => ETAPA[i.chave].n === null);
+  return (
+    <nav aria-label="Vídeos por etapa" className={clsx("grid grid-cols-[repeat(5,minmax(0,1fr))_24px_minmax(0,0.85fr)]", className)}>
+      {sequencia.map((i, idx) => (
+        <CelulaFluxo key={i.chave} item={i} seta={idx < sequencia.length - 1} ultima={idx === sequencia.length - 1} />
+      ))}
+      <span aria-hidden />
+      {fora.map((i) => (
+        <CelulaFluxo key={i.chave} item={i} ultima />
+      ))}
+    </nav>
+  );
+}
+
+function CelulaFluxo({ item, seta, ultima }: { item: ItemFluxo; seta?: boolean; ultima?: boolean }) {
+  const e = ETAPA[item.chave];
+  const recusado = e.n === null;
+  return (
+    <Link
+      href={item.href}
+      className={clsx(
+        "relative block border-t-[3px] border-b border-b-tm-surface-variant px-5 pt-4 pb-[18px] focus-visible:-outline-offset-2",
+        !ultima && "border-r border-r-tm-surface-variant",
+        item.suaVez ? "border-t-tm-primary bg-tm-background-gray hover:bg-tm-surface-variant" : recusado ? "border-t-tm-neutral hover:bg-tm-background-gray" : "border-t-tm-black hover:bg-tm-background-gray",
+      )}
+    >
+      <span className="flex items-center gap-2">
+        <span
+          aria-hidden
+          className={clsx(
+            "inclinado inline-flex size-[22px] items-center justify-center rounded-[2px] font-cond text-[13px] leading-none font-bold text-white",
+            item.suaVez ? "bg-tm-primary" : recusado ? "bg-tm-neutral" : "bg-tm-black",
+          )}
+        >
+          <b className="desinclinado">{e.n ?? <X className="size-3" strokeWidth={3} />}</b>
+        </span>
+        <span className="rotulo text-tm-black">{recusado ? "Recusados" : e.rotulo}</span>
+      </span>
+      <span className="mt-3.5 mb-2.5 block font-cond text-5xl leading-none font-bold text-tm-black tabular-nums">
+        {item.quantidade}
+        <span className="sr-only">{item.quantidade === 1 ? " vídeo" : " vídeos"}</span>
+      </span>
+      <span className={clsx("block text-sm font-medium", item.suaVez ? "text-tm-primary" : "text-tm-black")}>{item.quem}</span>
+      {item.nota && (
+        <span className="mt-1 flex items-center gap-1.5 text-[13px] text-tm-text-secondary">
+          {item.alerta && <TriangleAlert aria-hidden className="size-[15px] shrink-0 text-tm-orange" />}
+          {item.nota}
+        </span>
+      )}
+      {seta && (
+        <span
+          aria-hidden
+          className="absolute top-1/2 -right-[13px] z-[1] -mt-[13px] flex size-[26px] items-center justify-center rounded-full border border-tm-surface-variant bg-white text-tm-black"
+        >
+          <ChevronRight className="size-[15px]" />
+        </span>
+      )}
+    </Link>
   );
 }

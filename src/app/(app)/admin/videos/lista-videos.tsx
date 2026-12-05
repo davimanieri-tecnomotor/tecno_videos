@@ -2,52 +2,80 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Download, Film, Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { DialogoVideoAdmin } from "@/components/dialogo-video-admin";
-import { SeloEtapa } from "@/components/etapas";
+import { DiasNaEtapa, SeloEtapa } from "@/components/etapas";
 import { Aviso } from "@/components/ui/aviso";
-import { Abas, Botao, CabecalhoPagina, Carregando, Cartao, classeBotao, Entrada, Vazio } from "@/components/ui/base";
+import { Abas, Botao, Entrada, TituloPagina } from "@/components/ui/base";
+import { Tabela } from "@/components/ui/tabela";
 import { usuariosPorId } from "@/lib/agrupar";
 import { useTodosUsuarios, useTodosVideos } from "@/lib/consultas";
 import { baixarArquivo, gerarCsvVideos } from "@/lib/csv";
-import { contem, data, nomeExibicao } from "@/lib/formato";
-import { STATUS, type StatusVideo } from "@/lib/status";
+import { ETAPAS, chaveEtapa, desdeQuando, type ChaveEtapa } from "@/lib/etapas";
+import { contem, dataCurta, nomeExibicao } from "@/lib/formato";
+import type { Video } from "@/lib/tipos";
 
-type Aba = "todos" | StatusVideo;
+type Aba = "todos" | ChaveEtapa;
 const POR_PAGINA = 30;
 
-/** F9: todos os status em abas (corrige B-W3), busca na hora por tema ou parceiro e exportação do que está filtrado. */
+const ABAS: { id: Aba; rotulo: string }[] = [
+  ...ETAPAS.map((e) => ({ id: e.chave, rotulo: `${e.n} · ${e.rotulo}` })),
+  { id: "recusado", rotulo: "Recusados" },
+  { id: "todos", rotulo: "Todos" },
+];
+const VALIDAS = new Set<string>([...ABAS.map((a) => a.id), "desconhecido"]);
+
+/** Etapas que são fila: o mais antigo primeiro. Nas outras, o mais recente primeiro. */
+const FILA = new Set<Aba>(["analise", "aprovado", "edicao"]);
+const hora = (d: Date | null) => d?.getTime() ?? 0;
+
+/**
+ * F9: as 5 etapas e os recusados em abas (corrige B-W3), com a aba no endereço (?etapa=) para o
+ * painel abrir a lista já filtrada; busca na hora por tema ou parceiro e exportação do que está filtrado.
+ */
 export function ListaVideos() {
   const videos = useTodosVideos();
   const usuarios = useTodosUsuarios();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [aba, setAba] = useState<Aba>(STATUS.pendente);
   const [busca, setBusca] = useState("");
   const [limite, setLimite] = useState(POR_PAGINA);
+
+  const daUrl = params.get("etapa") ?? "";
+  const aba: Aba = VALIDAS.has(daUrl) ? (daUrl as Aba) : "analise";
 
   const porId = usuariosPorId(usuarios.dados);
   const dono = (id?: string) => (id ? (porId.get(id) ?? null) : null);
 
-  const abas: { id: Aba; rotulo: string }[] = [
-    { id: STATUS.pendente, rotulo: "Pendentes" },
-    { id: STATUS.aceito, rotulo: "Aceitos" },
-    { id: STATUS.editando, rotulo: "Em edição" },
-    { id: STATUS.editado, rotulo: "Editados" },
-    { id: STATUS.recusado, rotulo: "Recusados" },
-    { id: "todos", rotulo: "Todos" },
-  ];
-  if (videos.dados.some((v) => v.status === "Desconhecido")) abas.push({ id: "Desconhecido", rotulo: "Status inválido" });
+  function navegar(mudar: { etapa?: Aba; video?: string | null }) {
+    const q = new URLSearchParams(params.toString());
+    if (mudar.etapa) q.set("etapa", mudar.etapa);
+    if (mudar.video !== undefined) {
+      if (mudar.video) q.set("video", mudar.video);
+      else q.delete("video");
+    }
+    router.replace(`${pathname}?${q}`, { scroll: false });
+  }
 
-  const filtrados = videos.dados.filter(
-    (v) =>
-      (aba === "todos" || v.status === aba) &&
-      (!busca.trim() || contem(v.tema, busca) || contem(nomeExibicao(dono(v.user?.id)), busca) || contem(dono(v.user?.id)?.email ?? "", busca)),
-  );
+  const abas = [...ABAS];
+  if (videos.dados.some((v) => chaveEtapa(v) === "desconhecido")) abas.push({ id: "desconhecido", rotulo: "Status inválido" });
+  const conta = (a: Aba) => (a === "todos" ? videos.dados.length : videos.dados.filter((v) => chaveEtapa(v) === a).length);
+
+  const filtrados = videos.dados
+    .filter(
+      (v) =>
+        (aba === "todos" || chaveEtapa(v) === aba) &&
+        (!busca.trim() || contem(v.tema, busca) || contem(nomeExibicao(dono(v.user?.id)), busca) || contem(dono(v.user?.id)?.email ?? "", busca)),
+    )
+    .sort((a, b) => {
+      if (aba === "todos") return hora(b.data_envio) - hora(a.data_envio);
+      const d = hora(desdeQuando(a) ?? a.data_envio) - hora(desdeQuando(b) ?? b.data_envio);
+      return FILA.has(aba) ? d : -d;
+    });
 
   const aberto = videos.dados.find((v) => v.id === params.get("video")) ?? null;
-  const abrir = (id: string | null) => router.replace(id ? `${pathname}?video=${id}` : pathname, { scroll: false });
+  const abrir = (v: Video) => navegar({ video: v.id });
 
   function exportar() {
     baixarArquivo(gerarCsvVideos(filtrados, usuarios.dados), `Tecnomotor_videos_${new Date().toISOString().slice(0, 10)}.csv`);
@@ -55,21 +83,30 @@ export function ListaVideos() {
 
   return (
     <>
-      <CabecalhoPagina
+      <TituloPagina
         titulo="Vídeos"
-        subtitulo="Todos os envios dos parceiros, por etapa."
         acoes={
-          <Botao variante="secundario" icone={<Download className="size-4" />} onClick={exportar} disabled={filtrados.length === 0}>
+          <Botao variante="secundario" icone={<Download />} onClick={exportar} disabled={filtrados.length === 0}>
             Exportar CSV ({filtrados.length})
           </Botao>
         }
       />
       {videos.erro && <Aviso tipo="erro" titulo="Não foi possível carregar os vídeos" className="mb-6" />}
 
-      <Cartao>
-        <div className="relative mb-4">
+      <Abas
+        abas={abas.map((a) => ({ ...a, contador: conta(a.id) }))}
+        ativa={aba}
+        aoMudar={(a) => {
+          navegar({ etapa: a });
+          setLimite(POR_PAGINA);
+        }}
+      />
+
+      <div className="mb-1 flex items-center gap-4">
+        <div className="relative w-full max-w-md">
           <Search aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tm-neutral" />
           <Entrada
+            type="search"
             aria-label="Buscar por tema, parceiro ou e-mail"
             placeholder="Buscar por tema, parceiro ou e-mail"
             className="pl-9"
@@ -80,73 +117,56 @@ export function ListaVideos() {
             }}
           />
         </div>
-        <Abas
-          abas={abas.map((a) => ({ ...a, contador: a.id === "todos" ? videos.dados.length : videos.dados.filter((v) => v.status === a.id).length }))}
-          ativa={aba}
-          aoMudar={(a) => {
-            setAba(a);
-            setLimite(POR_PAGINA);
-          }}
-        />
-        {videos.carregando ? (
-          <Carregando />
-        ) : filtrados.length === 0 ? (
-          <Vazio icone={<Film className="size-8" />} titulo="Nenhum vídeo encontrado" />
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-tm-surface-variant text-xs text-tm-text-secondary">
-                    <th className="py-2 pr-3 font-medium">Tema</th>
-                    {/* No celular parceiro, data e status vão embaixo do tema. */}
-                    <th className="hidden py-2 pr-3 font-medium sm:table-cell">Parceiro</th>
-                    <th className="hidden py-2 pr-3 font-medium sm:table-cell">Enviado em</th>
-                    <th className="hidden py-2 pr-3 font-medium sm:table-cell">Status</th>
-                    <th className="py-2 font-medium">
-                      <span className="sr-only">Ação</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtrados.slice(0, limite).map((v) => (
-                    <tr key={v.id} className="border-b border-tm-background-gray hover:bg-tm-background-gray">
-                      <td className="py-2 pr-3">
-                        <span className="font-medium">{v.tema || "Sem tema"}</span>
-                        <span className="block text-xs text-tm-text-secondary sm:hidden">
-                          {nomeExibicao(dono(v.user?.id))} · {data(v.data_envio)}
-                        </span>
-                        <span className="mt-1 block sm:hidden">
-                          <SeloEtapa video={v} />
-                        </span>
-                      </td>
-                      <td className="hidden py-2 pr-3 sm:table-cell">{nomeExibicao(dono(v.user?.id))}</td>
-                      <td className="hidden py-2 pr-3 whitespace-nowrap sm:table-cell">{data(v.data_envio)}</td>
-                      <td className="hidden py-2 pr-3 sm:table-cell">
-                        <SeloEtapa video={v} />
-                      </td>
-                      <td className="py-2 text-right">
-                        <button type="button" onClick={() => abrir(v.id)} className={classeBotao("secundario", "p")}>
-                          {v.status === STATUS.pendente ? "Analisar" : "Abrir"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {filtrados.length > limite && (
-              <div className="mt-4 flex justify-center">
-                <Botao variante="secundario" onClick={() => setLimite((l) => l + POR_PAGINA)}>
-                  Mostrar mais ({filtrados.length - limite} restantes)
-                </Botao>
-              </div>
-            )}
-          </>
-        )}
-      </Cartao>
+        {FILA.has(aba) && <p className="ml-auto text-[13px] text-tm-text-secondary">Do que espera há mais tempo para o mais novo.</p>}
+      </div>
 
-      <DialogoVideoAdmin video={aberto} dono={dono(aberto?.user?.id)} aoFechar={() => abrir(null)} />
+      <Tabela
+        rotulo="Vídeos"
+        carregando={videos.carregando}
+        linhas={filtrados.slice(0, limite)}
+        chave={(v) => v.id}
+        aoClicar={abrir}
+        vazio={busca.trim() ? "Nenhum vídeo encontrado com essa busca." : "Nenhum vídeo nesta etapa."}
+        colunas={[
+          { id: "tema", cabecalho: "Tema", celula: (v) => v.tema || "Sem tema", destaque: true, truncar: true, largura: "w-[34%]" },
+          { id: "parceiro", cabecalho: "Parceiro", celula: (v) => nomeExibicao(dono(v.user?.id)), truncar: true, largura: "w-[18%]" },
+          { id: "enviado", cabecalho: "Enviado", celula: (v) => dataCurta(v.data_envio) },
+          { id: "etapa", cabecalho: "Etapa", celula: (v) => <SeloEtapa video={v} numero /> },
+          {
+            id: "desde",
+            cabecalho: "Na etapa desde",
+            celula: (v) => (
+              <span className="inline-flex items-center gap-2">
+                {dataCurta(desdeQuando(v))}
+                <DiasNaEtapa video={v} curto />
+              </span>
+            ),
+          },
+          {
+            id: "acao",
+            cabecalho: "Ação",
+            srOnly: true,
+            alinhar: "direita",
+            celula: (v) => {
+              const analisar = chaveEtapa(v) === "analise";
+              return (
+                <Botao tamanho="p" variante={analisar ? "primario" : "secundario"} onClick={() => abrir(v)} aria-label={`${analisar ? "Analisar" : "Abrir"} ${v.tema || "vídeo sem tema"}`}>
+                  {analisar ? "Analisar" : "Abrir"}
+                </Botao>
+              );
+            },
+          },
+        ]}
+      />
+      {filtrados.length > limite && (
+        <div className="mt-6 flex justify-center">
+          <Botao variante="secundario" onClick={() => setLimite((l) => l + POR_PAGINA)}>
+            Mostrar mais ({filtrados.length - limite} restantes)
+          </Botao>
+        </div>
+      )}
+
+      <DialogoVideoAdmin video={aberto} dono={dono(aberto?.user?.id)} aoFechar={() => navegar({ video: null })} />
     </>
   );
 }

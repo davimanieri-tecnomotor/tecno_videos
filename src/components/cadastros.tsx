@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { apagar, criarItemCatalogo, criarProduto, criarProdutoTicket } from "@/lib/acoes";
 import { useCatalogo, useProdutos, useProdutosTicket } from "@/lib/consultas";
@@ -8,15 +8,15 @@ import type { ColecaoCatalogo } from "@/lib/db";
 import { reais, semAcento } from "@/lib/formato";
 import { lerNumero } from "./relatorio";
 import { Aviso } from "./ui/aviso";
-import { Botao, Campo, Carregando, Cartao, Entrada, TituloCartao, Vazio } from "./ui/base";
+import { Botao, BotaoIcone, Campo, Carregando, Entrada, Linha, Linhas, Secao, Vazio } from "./ui/base";
 import { useConfirmar } from "./ui/dialogo";
 import { useToast } from "./ui/toast";
 
 function BotaoExcluir({ rotulo, aoClicar }: { rotulo: string; aoClicar: () => void }) {
   return (
-    <button type="button" aria-label={rotulo} className="rounded p-1 text-tm-red hover:bg-tm-red-soft" onClick={aoClicar}>
-      <Trash2 className="size-4" />
-    </button>
+    <BotaoIcone rotulo={rotulo} perigo onClick={aoClicar}>
+      <Trash2 />
+    </BotaoIcone>
   );
 }
 
@@ -41,6 +41,7 @@ export function CadastroCatalogo({
   const confirmar = useConfirmar();
   const [nome, setNome] = useState("");
   const [gravando, setGravando] = useState(false);
+  const idErro = useId();
 
   const duplicado = !!nome.trim() && itens.dados.some((i) => semAcento(i.nome.trim()) === semAcento(nome.trim()));
 
@@ -60,15 +61,25 @@ export function CadastroCatalogo({
   }
 
   return (
-    <Cartao>
-      <TituloCartao>{titulo}</TituloCartao>
-      <form onSubmit={adicionar} className="mb-4 flex items-end gap-2">
-        <div className="flex-1">
-          <Campo rotulo={`Adicionar ${singular.toLowerCase()}`} erro={duplicado ? "Já existe com este nome." : null}>
-            {(id, desc) => <Entrada id={id} aria-describedby={desc} aria-invalid={duplicado} value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} />}
-          </Campo>
+    <Secao titulo={titulo} conta={itens.carregando ? undefined : itens.dados.length}>
+      <form onSubmit={adicionar} className="mt-3 mb-1 flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <Entrada
+            aria-label={`Adicionar ${singular.toLowerCase()}`}
+            placeholder={`Adicionar ${singular.toLowerCase()}`}
+            aria-invalid={duplicado}
+            aria-describedby={duplicado ? idErro : undefined}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            maxLength={60}
+          />
+          {duplicado && (
+            <p id={idErro} className="mt-1 text-[13px] text-tm-red">
+              Já existe com este nome.
+            </p>
+          )}
         </div>
-        <Botao type="submit" carregando={gravando} disabled={!nome.trim() || duplicado} icone={<Plus className="size-4" />}>
+        <Botao type="submit" variante="secundario" carregando={gravando} disabled={!nome.trim() || duplicado} icone={<Plus />}>
           Adicionar
         </Botao>
       </form>
@@ -77,16 +88,18 @@ export function CadastroCatalogo({
       ) : itens.erro ? (
         <Aviso tipo="erro" titulo="Não foi possível carregar a lista" />
       ) : itens.dados.length === 0 ? (
-        <Vazio titulo="Nada cadastrado" />
+        <Vazio titulo="Nada cadastrado." />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray">
+        <Linhas>
           {itens.dados.map((i) => {
             const n = usos?.(i.nome) ?? 0;
             return (
-              <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span>{i.nome}</span>
-                <span className="flex items-center gap-2">
-                  {usos && <span className="text-xs text-tm-text-secondary">{n} em uso</span>}
+              <Linha
+                key={i.id}
+                densa
+                titulo={i.nome}
+                detalhe={usos ? (n === 0 ? "Sem uso" : `${n} em uso`) : undefined}
+                acao={
                   <BotaoExcluir
                     rotulo={`Excluir ${i.nome}`}
                     aoClicar={async () => {
@@ -108,13 +121,13 @@ export function CadastroCatalogo({
                       }
                     }}
                   />
-                </span>
-              </li>
+                }
+              />
             );
           })}
-        </ul>
+        </Linhas>
       )}
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -143,37 +156,33 @@ export function CadastroProdutos({ usos }: { usos: (produtoId: string) => number
   }
 
   return (
-    <Cartao>
-      <TituloCartao>Produtos (benefícios)</TituloCartao>
-      <form onSubmit={adicionar} className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+    <Secao titulo="Produtos dados como benefício" conta={produtos.carregando ? undefined : produtos.dados.length}>
+      <form onSubmit={adicionar} className="mt-4 mb-2 grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-3">
         <Campo rotulo="Nome" obrigatorio>{(id) => <Entrada id={id} value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />}</Campo>
         <Campo rotulo="Código">{(id) => <Entrada id={id} value={form.codigo} onChange={(e) => setForm({ ...form, codigo: e.target.value })} />}</Campo>
         <Campo rotulo="Valor (R$)" obrigatorio>
           {(id) => <Entrada id={id} inputMode="decimal" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value })} placeholder="0,00" />}
         </Campo>
         <Campo rotulo="Estoque de origem">{(id) => <Entrada id={id} value={form.estoque} onChange={(e) => setForm({ ...form, estoque: e.target.value })} />}</Campo>
-        <Botao type="submit" carregando={gravando} disabled={!form.nome.trim() || !Number.isFinite(valor)} icone={<Plus className="size-4" />}>
+        <Botao type="submit" carregando={gravando} disabled={!form.nome.trim() || !Number.isFinite(valor)} variante="secundario" icone={<Plus />}>
           Adicionar
         </Botao>
       </form>
       {produtos.carregando ? (
         <Carregando />
       ) : produtos.dados.length === 0 ? (
-        <Vazio titulo="Nenhum produto" />
+        <Vazio titulo="Nenhum produto cadastrado." />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray text-sm">
+        <Linhas>
           {produtos.dados.map((p) => {
             const n = usos(p.id);
             return (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0">
-                  <span className="block font-medium">{p.nome}</span>
-                  <span className="text-xs text-tm-text-secondary">
-                    Cód. {p.codigo || "—"} · {p.estoque || "sem estoque informado"} · {n} parceiro(s)
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  {reais(p.valor)}
+              <Linha
+                key={p.id}
+                titulo={p.nome}
+                detalhe={`Cód. ${p.codigo || "—"} · ${p.estoque || "sem estoque informado"} · ${n === 1 ? "1 parceiro" : `${n} parceiros`}`}
+                valor={reais(p.valor)}
+                acao={
                   <BotaoExcluir
                     rotulo={`Excluir ${p.nome}`}
                     aoClicar={async () => {
@@ -195,13 +204,13 @@ export function CadastroProdutos({ usos }: { usos: (produtoId: string) => number
                       }
                     }}
                   />
-                </span>
-              </li>
+                }
+              />
             );
           })}
-        </ul>
+        </Linhas>
       )}
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -231,9 +240,8 @@ export function CadastroProdutosTicket({ usos }: { usos: (idCustom: string) => n
   }
 
   return (
-    <Cartao>
-      <TituloCartao>Produtos de cupom</TituloCartao>
-      <form onSubmit={adicionar} className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+    <Secao titulo="Produtos de cupom" conta={produtos.carregando ? undefined : produtos.dados.length}>
+      <form onSubmit={adicionar} className="mt-4 mb-2 grid grid-cols-[2fr_1fr_1fr_1fr_auto] items-end gap-3">
         <Campo rotulo="Nome" obrigatorio>{(id) => <Entrada id={id} value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />}</Campo>
         <Campo rotulo="Código">{(id) => <Entrada id={id} value={form.codigo} onChange={(e) => setForm({ ...form, codigo: e.target.value })} />}</Campo>
         <Campo rotulo="Valor (R$)" obrigatorio>
@@ -242,28 +250,25 @@ export function CadastroProdutosTicket({ usos }: { usos: (idCustom: string) => n
         <Campo rotulo="Meta de vendas" obrigatorio>
           {(id) => <Entrada id={id} inputMode="numeric" value={form.qtd} onChange={(e) => setForm({ ...form, qtd: e.target.value })} />}
         </Campo>
-        <Botao type="submit" carregando={gravando} disabled={!form.nome.trim() || !Number.isFinite(valor) || !(qtd > 0)} icone={<Plus className="size-4" />}>
+        <Botao type="submit" carregando={gravando} disabled={!form.nome.trim() || !Number.isFinite(valor) || !(qtd > 0)} variante="secundario" icone={<Plus />}>
           Adicionar
         </Botao>
       </form>
       {produtos.carregando ? (
         <Carregando />
       ) : produtos.dados.length === 0 ? (
-        <Vazio titulo="Nenhum produto de cupom" />
+        <Vazio titulo="Nenhum produto de cupom cadastrado." />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray text-sm">
+        <Linhas>
           {produtos.dados.map((p) => {
             const n = usos(p.id_custom);
             return (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0">
-                  <span className="block font-medium">{p.nome}</span>
-                  <span className="text-xs text-tm-text-secondary">
-                    Cód. {p.codigo || "—"} · meta {p.qtd} vendas · {n} cupom(ns)
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  {reais(p.valor)}
+              <Linha
+                key={p.id}
+                titulo={p.nome}
+                detalhe={`Cód. ${p.codigo || "—"} · meta de ${p.qtd} vendas · ${n === 1 ? "1 cupom" : `${n} cupons`}`}
+                valor={reais(p.valor)}
+                acao={
                   <BotaoExcluir
                     rotulo={`Excluir ${p.nome}`}
                     aoClicar={async () => {
@@ -285,12 +290,12 @@ export function CadastroProdutosTicket({ usos }: { usos: (idCustom: string) => n
                       }
                     }}
                   />
-                </span>
-              </li>
+                }
+              />
             );
           })}
-        </ul>
+        </Linhas>
       )}
-    </Cartao>
+    </Secao>
   );
 }

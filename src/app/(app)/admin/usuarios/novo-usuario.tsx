@@ -58,28 +58,32 @@ export function NovoUsuario({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
       `Olá, ${criado.nome.split(" ")[0]}! Seu acesso ao Tecnomotor Vídeos foi criado. Enviamos para ${criado.email} um e-mail para você definir a sua senha. Depois é só entrar em ${urlLogin}`,
     );
     return (
-      <Dialogo aberto={aberto} aoFechar={fechar} titulo="Usuário criado">
-        <div className="flex flex-col gap-4">
-          {criado.convite ? (
-            <Aviso tipo="sucesso" titulo="Convite enviado">
-              {criado.email} recebeu o e-mail para definir a senha. O link vale por tempo limitado; se vencer, a pessoa usa &quot;Esqueci minha senha&quot; no login.
-            </Aviso>
-          ) : (
-            <Aviso tipo="alerta" titulo="Conta criada, mas o e-mail de convite não saiu">
-              Peça para a pessoa usar &quot;Esqueci minha senha&quot; na tela de login com o e-mail {criado.email}.
-            </Aviso>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
+      <Dialogo
+        aberto={aberto}
+        aoFechar={fechar}
+        titulo="Usuário criado"
+        rodape={
+          <>
             <Link href={rotaFicha(criado.uid)} className={classeBotao("secundario")} onClick={fechar}>
               Abrir a ficha
             </Link>
             {whats && (
               <a href={whats} target="_blank" rel="noreferrer" className={classeBotao("primario")}>
-                <MessageCircle aria-hidden className="size-4" /> Avisar no WhatsApp
+                <MessageCircle aria-hidden /> Avisar no WhatsApp
               </a>
             )}
-          </div>
-        </div>
+          </>
+        }
+      >
+        {criado.convite ? (
+          <Aviso tipo="sucesso" titulo="Convite enviado">
+            {criado.email} recebeu o e-mail para definir a senha. O link vale por tempo limitado; se vencer, a pessoa usa &quot;Esqueci minha senha&quot; no login.
+          </Aviso>
+        ) : (
+          <Aviso tipo="alerta" titulo="Conta criada, mas o e-mail de convite não saiu">
+            Peça para a pessoa usar &quot;Esqueci minha senha&quot; na tela de login com o e-mail {criado.email}.
+          </Aviso>
+        )}
       </Dialogo>
     );
   }
@@ -96,13 +100,13 @@ export function NovoUsuario({ aberto, aoFechar }: { aberto: boolean; aoFechar: (
           <Botao variante="secundario" onClick={fechar} disabled={gravando}>
             Cancelar
           </Botao>
-          <Botao onClick={criar} carregando={gravando} icone={<UserPlus className="size-4" />}>
+          <Botao onClick={criar} carregando={gravando} icone={<UserPlus />}>
             Criar e enviar convite
           </Botao>
         </>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         <Campo rotulo="E-mail de acesso" obrigatorio ajuda="A pessoa recebe neste e-mail o link para criar a senha.">
           {(id, desc) => <Entrada id={id} aria-describedby={desc} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
         </Campo>

@@ -137,16 +137,19 @@ export function Linha({
   detalhe,
   valor,
   acao,
+  densa,
   className,
 }: {
   titulo: React.ReactNode;
   detalhe?: React.ReactNode;
   valor?: React.ReactNode;
   acao?: React.ReactNode;
+  /** Listas longas de cadastro: menos respiro entre as linhas. */
+  densa?: boolean;
   className?: string;
 }) {
   return (
-    <li className={clsx("flex items-center justify-between gap-3 border-b border-tm-surface-variant py-3.5 last:border-b-0", className)}>
+    <li className={clsx("flex items-center justify-between gap-3 border-b border-tm-surface-variant last:border-b-0", densa ? "py-2" : "py-3.5", className)}>
       <div className="min-w-0 flex-1">
         <p className="text-base leading-snug font-medium whitespace-pre-line text-tm-black">{titulo}</p>
         {detalhe && <p className="mt-0.5 text-[13px] text-tm-text-secondary">{detalhe}</p>}

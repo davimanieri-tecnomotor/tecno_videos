@@ -50,7 +50,13 @@ export function Dialogo({
     if (!aberto || !el) return;
     const anterior = document.activeElement as HTMLElement | null;
     pilha.push(el);
-    el.querySelector<HTMLElement>("input, textarea, select, button:not([data-fechar])")?.focus();
+    // Primeiro campo do formulário; sem campo, o botão de fechar (nunca um botão que apaga algo).
+    // Sem rolar: o diálogo abre pelo topo mesmo quando o campo fica lá embaixo.
+    const alvo =
+      el.querySelector<HTMLElement>("[data-autofocus]") ??
+      el.querySelector<HTMLElement>("input:not([disabled]), textarea:not([disabled]), select:not([disabled])") ??
+      el.querySelector<HTMLElement>("[data-fechar]");
+    alvo?.focus({ preventScroll: true });
 
     const tecla = (e: KeyboardEvent) => {
       if (pilha.at(-1) !== el) return;
@@ -159,7 +165,7 @@ export function ConfirmarProvider({ children }: { children: React.ReactNode }) {
         titulo={pedido?.titulo ?? ""}
         rodape={
           <>
-            <Botao variante="secundario" onClick={() => responder(false)}>
+            <Botao variante="secundario" data-autofocus onClick={() => responder(false)}>
               Cancelar
             </Botao>
             <Botao variante={pedido?.perigo ? "perigo" : "primario"} onClick={() => responder(true)}>
