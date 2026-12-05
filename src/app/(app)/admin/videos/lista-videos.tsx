@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download, Film, Search } from "lucide-react";
 import { DialogoVideoAdmin } from "@/components/dialogo-video-admin";
-import { SeloStatus } from "@/components/selo-status";
+import { SeloEtapa } from "@/components/etapas";
 import { Aviso } from "@/components/ui/aviso";
 import { Abas, Botao, CabecalhoPagina, Carregando, Cartao, classeBotao, Entrada, Vazio } from "@/components/ui/base";
 import { usuariosPorId } from "@/lib/agrupar";
@@ -117,13 +117,13 @@ export function ListaVideos() {
                           {nomeExibicao(dono(v.user?.id))} · {data(v.data_envio)}
                         </span>
                         <span className="mt-1 block sm:hidden">
-                          <SeloStatus status={v.status} video={v} />
+                          <SeloEtapa video={v} />
                         </span>
                       </td>
                       <td className="hidden py-2 pr-3 sm:table-cell">{nomeExibicao(dono(v.user?.id))}</td>
                       <td className="hidden py-2 pr-3 whitespace-nowrap sm:table-cell">{data(v.data_envio)}</td>
                       <td className="hidden py-2 pr-3 sm:table-cell">
-                        <SeloStatus status={v.status} video={v} />
+                        <SeloEtapa video={v} />
                       </td>
                       <td className="py-2 text-right">
                         <button type="button" onClick={() => abrir(v.id)} className={classeBotao("secundario", "p")}>

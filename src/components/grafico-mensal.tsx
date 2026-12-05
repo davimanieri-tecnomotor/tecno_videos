@@ -1,61 +1,68 @@
-"use client";
-
-import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { mesAnoInicio, mesCurto } from "@/lib/formato";
+import { clsx } from "clsx";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { mesAnoInicio } from "@/lib/formato";
 
 interface Ponto {
   mes: Date;
   total: number;
 }
 
-function Dica({ active, payload }: { active?: boolean; payload?: { payload: Ponto }[] }) {
-  if (!active || !payload?.length) return null;
-  const p = payload[0].payload;
-  return (
-    <div className="rounded-md border border-tm-surface-variant bg-white px-3 py-2 text-xs shadow">
-      <p className="font-medium">{mesAnoInicio(p.mes)}</p>
-      <p className="text-tm-text-secondary">
-        {p.total} {p.total === 1 ? "vídeo enviado" : "vídeos enviados"}
-      </p>
-    </div>
-  );
-}
-
 /**
- * Vídeos enviados por mês. Série única na cor primária, sem legenda (o título do cartão nomeia),
- * barras finas com topo arredondado, rótulo só no mês atual e tabela equivalente para leitura sem gráfico.
+ * Vídeos enviados por mês, em barras simples (sem biblioteca de gráfico): série única no azul,
+ * o mês atual em grafite, o valor escrito em cima de cada barra e uma tabela equivalente
+ * para quem não lê o gráfico.
  */
-export function GraficoMensal({ pontos, altura = 220 }: { pontos: Ponto[]; altura?: number }) {
-  const dados = pontos.map((p, i) => ({ ...p, rotulo: mesCurto(p.mes), atual: i === pontos.length - 1 ? p.total : undefined }));
+export function GraficoMensal({ pontos, altura = 150 }: { pontos: Ponto[]; altura?: number }) {
+  const maximo = Math.max(1, ...pontos.map((p) => p.total));
+  const espaco = altura - 22; // sobra para o número em cima da barra mais alta
+  const descricao = pontos.map((p) => `${mesAnoInicio(p.mes)}: ${p.total}`).join("; ");
+  const colunas = { gridTemplateColumns: `repeat(${pontos.length}, minmax(0, 1fr))` };
   return (
     <div>
-      <div style={{ height: altura }} aria-hidden>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={dados} margin={{ top: 20, right: 8, bottom: 0, left: -20 }} barCategoryGap={2}>
-            <CartesianGrid vertical={false} stroke="var(--tm-surface-variant)" strokeWidth={1} />
-            <XAxis dataKey="rotulo" tickLine={false} axisLine={{ stroke: "var(--tm-surface-variant)" }} tick={{ fill: "var(--tm-text-secondary)", fontSize: 12 }} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "var(--tm-text-secondary)", fontSize: 12 }} />
-            <Tooltip content={<Dica />} cursor={{ fill: "var(--tm-primary-soft)" }} />
-            <Bar dataKey="total" fill="var(--tm-primary)" radius={[4, 4, 0, 0]} maxBarSize={24}>
-              <LabelList dataKey="atual" position="top" fill="var(--tm-text)" fontSize={12} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+      <div
+        role="img"
+        aria-label={`Vídeos enviados por mês. ${descricao}.`}
+        className="mt-3 grid items-end gap-2 border-b-2 border-tm-black"
+        style={{ ...colunas, height: altura }}
+      >
+        {pontos.map((p, i) => {
+          const atual = i === pontos.length - 1;
+          return (
+            <div key={p.mes.toISOString()} className="flex h-full flex-col items-center justify-end gap-1.5">
+              <span className={clsx("font-cond text-[13px] leading-none font-bold", p.total ? "text-tm-black" : "text-tm-neutral")}>{p.total}</span>
+              <i className={clsx("block w-3.5 max-w-full", atual ? "bg-tm-graphite" : "bg-tm-primary")} style={{ height: Math.round((p.total / maximo) * espaco) }} />
+            </div>
+          );
+        })}
       </div>
-      <details className="mt-2 text-xs text-tm-text-secondary">
-        <summary className="cursor-pointer">Ver em tabela</summary>
+      <div aria-hidden className="mt-2 grid gap-2" style={colunas}>
+        {pontos.map((p, i) => (
+          <span
+            key={p.mes.toISOString()}
+            className={clsx(
+              "text-center font-cond text-[11px] leading-none font-semibold tracking-[0.06em] uppercase",
+              i === pontos.length - 1 ? "text-tm-black" : "text-tm-text-secondary",
+            )}
+          >
+            {format(p.mes, "MMM", { locale: ptBR })}
+          </span>
+        ))}
+      </div>
+      <details className="mt-3 text-[13px] text-tm-text-secondary">
+        <summary className="cursor-pointer font-cond font-semibold tracking-[0.05em] text-tm-primary uppercase">Ver em tabela</summary>
         <table className="mt-2 w-full text-left">
           <thead>
-            <tr className="border-b border-tm-surface-variant">
-              <th className="py-1 font-medium">Mês</th>
-              <th className="py-1 text-right font-medium">Vídeos enviados</th>
+            <tr className="border-b-2 border-tm-black">
+              <th className="rotulo py-2 text-tm-text-secondary">Mês</th>
+              <th className="rotulo py-2 text-right text-tm-text-secondary">Vídeos enviados</th>
             </tr>
           </thead>
           <tbody>
             {pontos.map((p) => (
-              <tr key={p.mes.toISOString()} className="border-b border-tm-background-gray">
-                <td className="py-1">{mesAnoInicio(p.mes)}</td>
-                <td className="py-1 text-right text-tm-text">{p.total}</td>
+              <tr key={p.mes.toISOString()} className="border-b border-tm-surface-variant">
+                <td className="py-1.5 text-tm-text">{mesAnoInicio(p.mes)}</td>
+                <td className="py-1.5 text-right font-cond font-bold text-tm-black tabular-nums">{p.total}</td>
               </tr>
             ))}
           </tbody>

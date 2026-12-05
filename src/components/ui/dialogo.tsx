@@ -5,7 +5,19 @@ import { clsx } from "clsx";
 import { X } from "lucide-react";
 import { Botao } from "./base";
 
-/** Diálogo modal. Esc e o fundo fecham, a não ser que `bloqueado` (ex.: gravando). */
+/**
+ * Diálogos abertos, do mais antigo ao mais novo. Só o de cima responde ao Esc e prende o Tab
+ * (ex.: "Recusar vídeo" abre por cima da análise do vídeo).
+ */
+const pilha: HTMLElement[] = [];
+
+const FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Diálogo modal. Esc e o fundo fecham, a não ser que `bloqueado` (ex.: gravando).
+ * O foco fica preso dentro dele e volta para onde estava ao fechar.
+ * No celular abre como folha de baixo; do sm em diante, centralizado.
+ */
 export function Dialogo({
   aberto,
   aoFechar,
@@ -25,25 +37,53 @@ export function Dialogo({
 }) {
   const id = useId();
   const caixa = useRef<HTMLDivElement>(null);
+  // Guardados em ref: o efeito de abrir não pode rodar de novo (e roubar o foco) a cada render do pai.
+  const fechar = useRef(aoFechar);
+  const travado = useRef(bloqueado);
+  useEffect(() => {
+    fechar.current = aoFechar;
+    travado.current = bloqueado;
+  });
 
   useEffect(() => {
-    if (!aberto) return;
+    const el = caixa.current;
+    if (!aberto || !el) return;
     const anterior = document.activeElement as HTMLElement | null;
-    caixa.current?.querySelector<HTMLElement>("input, textarea, select, button:not([data-fechar])")?.focus();
+    pilha.push(el);
+    el.querySelector<HTMLElement>("input, textarea, select, button:not([data-fechar])")?.focus();
+
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !bloqueado) aoFechar();
+      if (pilha.at(-1) !== el) return;
+      if (e.key === "Escape" && !travado.current) {
+        e.stopPropagation();
+        fechar.current();
+      }
+      if (e.key === "Tab") {
+        const lista = [...el.querySelectorAll<HTMLElement>(FOCAVEIS)].filter((f) => f.offsetParent !== null);
+        if (lista.length === 0) return;
+        const primeiro = lista[0];
+        const ultimo = lista[lista.length - 1];
+        if (e.shiftKey && (document.activeElement === primeiro || !el.contains(document.activeElement))) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && (document.activeElement === ultimo || !el.contains(document.activeElement))) {
+          e.preventDefault();
+          primeiro.focus();
+        }
+      }
     };
     document.addEventListener("keydown", tecla);
     return () => {
       document.removeEventListener("keydown", tecla);
+      pilha.splice(pilha.indexOf(el), 1);
       anterior?.focus();
     };
-  }, [aberto, aoFechar, bloqueado]);
+  }, [aberto]);
 
   if (!aberto) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-tm-navy/60 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-tm-graphite/70 p-0 sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !bloqueado) aoFechar();
       }}
@@ -54,14 +94,14 @@ export function Dialogo({
         aria-modal="true"
         aria-labelledby={id}
         className={clsx(
-          "flex max-h-[92dvh] w-full flex-col rounded-t-xl bg-white shadow-2xl sm:rounded-xl",
+          "flex max-h-[92dvh] w-full flex-col rounded-t-m bg-white shadow-2xl sm:rounded-m",
           largura === "md" && "sm:max-w-lg",
           largura === "lg" && "sm:max-w-2xl",
-          largura === "xl" && "sm:max-w-4xl",
+          largura === "xl" && "sm:max-w-5xl",
         )}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-tm-surface-variant px-5 py-3">
-          <h2 id={id} className="text-lg font-medium text-tm-navy">
+        <div className="flex items-center justify-between gap-3 border-b border-tm-surface-variant py-3 pr-3 pl-5">
+          <h2 id={id} className="font-cond text-xl leading-tight font-bold text-tm-black">
             {titulo}
           </h2>
           <button
@@ -70,13 +110,15 @@ export function Dialogo({
             onClick={aoFechar}
             disabled={bloqueado}
             aria-label="Fechar"
-            className="rounded p-1 text-tm-text-secondary hover:bg-tm-background-gray disabled:opacity-40"
+            className="rounded-p p-2 text-tm-text-secondary hover:bg-tm-background-gray hover:text-tm-black disabled:opacity-40"
           >
             <X className="size-5" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {rodape && <div className="flex flex-wrap justify-end gap-2 border-t border-tm-surface-variant px-5 py-3">{rodape}</div>}
+        {rodape && (
+          <div className="flex flex-wrap justify-end gap-2 border-t border-tm-surface-variant px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{rodape}</div>
+        )}
       </div>
     </div>
   );
@@ -126,7 +168,7 @@ export function ConfirmarProvider({ children }: { children: React.ReactNode }) {
           </>
         }
       >
-        <div className="text-sm">{pedido?.texto}</div>
+        <div className="text-[15px]">{pedido?.texto}</div>
       </Dialogo>
     </Contexto.Provider>
   );

@@ -27,6 +27,9 @@
   --tm-white: #ffffff;
   --tm-black: #000000;
 
+  /* Grafite das barras e blocos escuros (é o dark-ui do Style Guide) */
+  --tm-graphite: var(--tm-dark-ui);
+
   /* Fundos suaves de status: derivados das cores acima, nunca um hex novo */
   --tm-primary-soft: color-mix(in srgb, var(--tm-primary) 10%, var(--tm-white));
   --tm-red-soft: color-mix(in srgb, var(--tm-red) 10%, var(--tm-white));
@@ -45,6 +48,10 @@
   /* Diagonal de 61°: skewX(-29deg) deixa as bordas laterais a 61° da horizontal */
   --tm-diagonal: 61deg;
   --tm-skew: -29deg;
+
+  /* Forma: dois raios só, sempre no lado esquerdo; o direito leva o corte de 61° */
+  --raio-p: 3px;
+  --raio-m: 6px;
 }
 
 @theme {
@@ -58,9 +65,11 @@
   --color-tm-orange: var(--tm-orange);
   --color-tm-success: var(--tm-success);
   --color-tm-text: var(--tm-text);
+  --color-tm-black: var(--tm-black);
   --color-tm-surface-variant: var(--tm-surface-variant);
   --color-tm-navy: var(--tm-navy);
   --color-tm-dark-ui: var(--tm-dark-ui);
+  --color-tm-graphite: var(--tm-graphite);
   --color-tm-accent: var(--tm-accent);
   --color-tm-accent-light: var(--tm-accent-light);
   --color-tm-text-secondary: var(--tm-text-secondary);
@@ -78,6 +87,11 @@
 
   /* Paralucent não tem licença web aqui: fallback oficial é Roboto */
   --font-sans: var(--font-roboto), Roboto, Arial, sans-serif;
+  /* Condensada para títulos, rótulos, números e botões (Style Guide: família Condensed) */
+  --font-cond: var(--font-roboto-condensed), "Roboto Condensed", var(--font-roboto), Arial, sans-serif;
+
+  --radius-p: var(--raio-p);
+  --radius-m: var(--raio-m);
 }
 
 html,
@@ -86,7 +100,7 @@ body {
 }
 
 body {
-  background: var(--tm-background-gray);
+  background: var(--tm-white);
   color: var(--tm-text);
 }
 
@@ -95,16 +109,50 @@ body {
   outline-offset: 2px;
 }
 
-/* Faixas diagonais da marca (61°), usadas com moderação em cabeçalhos e no login */
+/*
+ * Corte de 61° no canto direito. O deslocamento horizontal é a altura × 0,554 (1 / tan 61°):
+ * botão de 44 px → 24 px, botão de 32 px → 18 px, selo de 22 px → 12 px.
+ */
+@utility corte-61 {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+}
+@utility corte-61-p {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+}
+@utility corte-61-tag {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+/* Para blocos de altura variável: corta só o canto de baixo, sempre a 61° */
+@utility corte-canto {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 12px) 100%, 0 100%);
+}
+@utility corte-canto-g {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 24px) 100%, 0 100%);
+}
+
+/* Inclinação de 61° (bordas laterais a 61° da horizontal), como os 3 traços da logo */
+@utility inclinado {
+  transform: skewX(var(--tm-skew));
+}
+@utility desinclinado {
+  transform: skewX(29deg);
+}
+
+/* Rótulo técnico: condensado, caixa alta, espaçado */
+@utility rotulo {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Legado: some quando as telas antigas forem migradas */
 .tm-faixa {
   transform: skewX(var(--tm-skew));
 }
 
 .tm-gradiente {
   background: var(--tm-gradient);
-}
-
-/* Recorte diagonal no canto direito de um bloco */
-.tm-corte {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1.5rem) 100%, 0 100%);
 }

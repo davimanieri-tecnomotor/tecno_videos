@@ -16,8 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: comBase("/"),
     scope: comBase("/"),
     display: "standalone",
-    background_color: "#1C2531",
-    theme_color: "#1C2531",
+    // Grafite das barras (--tm-graphite), igual ao themeColor do layout.
+    background_color: "#21252A",
+    theme_color: "#21252A",
     icons: [
       { src: comBase("/icones/icone-192.png"), sizes: "192x192", type: "image/png", purpose: "any" },
       { src: comBase("/icones/icone-512.png"), sizes: "512x512", type: "image/png", purpose: "any" },

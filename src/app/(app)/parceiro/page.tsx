@@ -8,7 +8,8 @@ import { useUsuario } from "@/components/auth-provider";
 import { CartaoCupom, situacaoCupom } from "@/components/cupons";
 import { GraficoMensal } from "@/components/grafico-mensal";
 import { MetaMensal } from "@/components/meta-mensal";
-import { lancado, SeloStatus } from "@/components/selo-status";
+import { SeloEtapa } from "@/components/etapas";
+import { lancado } from "@/lib/etapas";
 import { linkFinal } from "@/components/detalhe-video";
 import { Aviso } from "@/components/ui/aviso";
 import { CabecalhoPagina, Carregando, Cartao, classeBotao, TituloCartao, Vazio } from "@/components/ui/base";
@@ -160,7 +161,7 @@ export default function InicioParceiro() {
                       <p className="truncate text-sm font-medium">{v.tema || "Sem tema"}</p>
                       <p className="text-xs text-tm-text-secondary">{data(v.data_envio)}</p>
                     </div>
-                    <SeloStatus status={v.status} video={v} />
+                    <SeloEtapa video={v} />
                   </Link>
                 </li>
               ))}

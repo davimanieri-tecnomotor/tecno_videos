@@ -160,6 +160,8 @@ const p = uid.parceiro;
 await video(p, "Teste de bicos injetores Bosch", diasAtras(1), "Pendente");
 await video(p, "Diagnóstico de sensor MAP", diasAtras(3), "Aceito");
 await video(p, "Limpeza de válvula EGR", mesesAtras(1, 8), "editado");
+// Etapa 4 (Pronto): editado com a publicação marcada para depois de amanhã (entrega = envio + 4 dias, publicação = entrega + 2).
+await video(p, "Scanner em moto com injeção", diasAtras(4), "editado");
 await video(p, "Freio motor sem resposta", mesesAtras(1, 20), "Recusado", { motivo_recusa: "Áudio cortado no meio da explicação. Regrave a parte do teste." });
 for (let i = 1; i <= 4; i++) await video(p, `Série turbo parte ${i}`, mesesAtras(2, 3 + i * 4), "editado");
 await video(p, "Reprogramação de módulo", mesesAtras(3, 12), "editando");

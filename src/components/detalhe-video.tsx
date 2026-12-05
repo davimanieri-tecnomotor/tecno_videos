@@ -5,7 +5,8 @@ import { clsx } from "clsx";
 import { data, dataHora, nomeExibicao, tamanhoArquivo } from "@/lib/formato";
 import { ROTULO_STATUS, STATUS, normalizarStatus } from "@/lib/status";
 import type { Usuario, Video } from "@/lib/tipos";
-import { lancado, SeloStatus } from "./selo-status";
+import { lancado } from "@/lib/etapas";
+import { SeloEtapa } from "./etapas";
 import { Aviso } from "./ui/aviso";
 import { Avatar } from "./ui/base";
 
@@ -18,19 +19,19 @@ interface Etapa {
 /** Linha do tempo do vídeo: envio, decisão, edição, entrega e lançamento. */
 function etapas(v: Video): Etapa[] {
   const recusado = v.status === STATUS.recusado;
-  const lista: Etapa[] = [{ rotulo: "Enviado", quando: v.data_envio, feito: true }];
+  const lista: Etapa[] = [{ rotulo: "1 · Em análise", quando: v.data_envio, feito: true }];
   if (recusado && !v.data_edicao) {
     lista.push({ rotulo: "Recusado", quando: v.data_aprovacao, feito: true });
     return lista;
   }
-  lista.push({ rotulo: "Aceito", quando: v.data_aprovacao, feito: v.status !== STATUS.pendente });
-  lista.push({ rotulo: "Edição iniciada", quando: v.data_edicao, feito: !!v.data_edicao || v.status === STATUS.editado });
+  lista.push({ rotulo: "2 · Aprovado", quando: v.data_aprovacao, feito: v.status !== STATUS.pendente });
+  lista.push({ rotulo: "3 · Em edição", quando: v.data_edicao, feito: !!v.data_edicao || v.status === STATUS.editado });
   if (recusado) {
     lista.push({ rotulo: "Recusado na edição", quando: null, feito: true });
     return lista;
   }
-  lista.push({ rotulo: "Entregue", quando: v.data_entrega, feito: v.status === STATUS.editado });
-  lista.push({ rotulo: lancado(v) ? "Lançado" : "Lançamento programado", quando: v.data_programada, feito: lancado(v) });
+  lista.push({ rotulo: "4 · Pronto", quando: v.data_entrega, feito: v.status === STATUS.editado });
+  lista.push({ rotulo: lancado(v) ? "5 · Publicado" : "5 · Publicação marcada", quando: v.data_programada, feito: lancado(v) });
   return lista;
 }
 
@@ -115,7 +116,7 @@ export function DetalheVideo({
           <p className="text-lg font-medium text-tm-navy">{video.tema || "Sem tema"}</p>
           <p className="text-xs text-tm-text-secondary">Enviado em {dataHora(video.data_envio)}</p>
         </div>
-        <SeloStatus status={video.status} video={video} />
+        <SeloEtapa video={video} numero />
       </div>
 
       {mostrarDono && (

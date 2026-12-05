@@ -7,7 +7,7 @@ import { Film, RotateCcw, Upload } from "lucide-react";
 import { useUsuario } from "@/components/auth-provider";
 import { DetalheVideo } from "@/components/detalhe-video";
 import { MetaMensal } from "@/components/meta-mensal";
-import { SeloStatus } from "@/components/selo-status";
+import { SeloEtapa } from "@/components/etapas";
 import { Aviso } from "@/components/ui/aviso";
 import { Abas, Botao, CabecalhoPagina, Carregando, Cartao, classeBotao, Kpi, Vazio } from "@/components/ui/base";
 import { Dialogo } from "@/components/ui/dialogo";
@@ -79,7 +79,7 @@ export function ListaHistorico() {
                   className="flex h-full w-full flex-col gap-2 rounded-lg border border-tm-surface-variant p-4 text-left hover:border-tm-primary hover:bg-tm-primary-soft"
                 >
                   {/* span, não p: dentro de <button> só cabe conteúdo de frase. */}
-                  <SeloStatus status={v.status} video={v} />
+                  <SeloEtapa video={v} />
                   <span className="font-medium">{v.tema || "Sem tema"}</span>
                   <span className="text-xs text-tm-text-secondary">Enviado em {data(v.data_envio)}</span>
                   {v.status === STATUS.recusado && v.motivo_recusa && (

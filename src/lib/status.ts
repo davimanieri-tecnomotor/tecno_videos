@@ -47,12 +47,16 @@ export function podeTransitar(de: StatusVideo, para: StatusVideo, quem: "admin" 
   return (TRANSICOES[de] ?? []).some((t) => t.para === para && t.quem === quem);
 }
 
-/** Rótulo para a interface. */
+/**
+ * Rótulo de um status gravado, com os nomes das etapas (src/lib/etapas.ts).
+ * Para o vídeo inteiro use etapaDoVideo, que separa Pronto de Publicado pela data;
+ * este rótulo serve onde só há o status, como os eventos do histórico.
+ */
 export const ROTULO_STATUS: Record<StatusVideo, string> = {
-  Pendente: "Pendente",
-  Aceito: "Aceito",
+  Pendente: "Em análise",
+  Aceito: "Aprovado",
   editando: "Em edição",
-  editado: "Editado",
+  editado: "Pronto",
   Recusado: "Recusado",
   Desconhecido: "Status desconhecido",
 };

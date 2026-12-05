@@ -7,7 +7,7 @@ import { clsx } from "clsx";
 import { useUsuario } from "@/components/auth-provider";
 import { DetalheVideo } from "@/components/detalhe-video";
 import { DialogoRecusa } from "@/components/dialogo-recusa";
-import { SeloStatus } from "@/components/selo-status";
+import { SeloEtapa } from "@/components/etapas";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao, CabecalhoPagina, Campo, Carregando, Chips, Entrada, Selecao } from "@/components/ui/base";
 import { Dialogo, useConfirmar } from "@/components/ui/dialogo";
@@ -243,7 +243,7 @@ export function QuadroEdicao() {
         {dataRotulo} {data(quando)}
       </span>
       {v.observacoes && <span className="line-clamp-2 text-xs">{v.observacoes}</span>}
-      {v.status === STATUS.editado && <SeloStatus status={v.status} video={v} className="mt-1 self-start" />}
+      {v.status === STATUS.editado && <SeloEtapa video={v} className="mt-1 self-start" />}
     </button>
   );
 

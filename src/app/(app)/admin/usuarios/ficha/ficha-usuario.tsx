@@ -11,7 +11,7 @@ import { DialogoVideoAdmin } from "@/components/dialogo-video-admin";
 import { GraficoMensal } from "@/components/grafico-mensal";
 import { MetaMensal } from "@/components/meta-mensal";
 import { BlocoCupons, BlocoDeveres, BlocoProdutos, BlocoReceitas, BlocoRedes } from "@/components/relatorio";
-import { SeloStatus } from "@/components/selo-status";
+import { SeloEtapa } from "@/components/etapas";
 import { SubirFoto } from "@/components/subir-foto";
 import { Aviso, IconeSeveridade } from "@/components/ui/aviso";
 import { Abas, AreaTexto, Avatar, Botao, Campo, Carregando, Cartao, classeBotao, Entrada, TituloCartao, Vazio } from "@/components/ui/base";
@@ -264,7 +264,7 @@ function AbaVideos({ u }: { u: Usuario }) {
                     <span className="block truncate text-sm font-medium">{v.tema || "Sem tema"}</span>
                     <span className="text-xs text-tm-text-secondary">{data(v.data_envio)}</span>
                   </span>
-                  <SeloStatus status={v.status} video={v} />
+                  <SeloEtapa video={v} />
                 </button>
               </li>
             ))}

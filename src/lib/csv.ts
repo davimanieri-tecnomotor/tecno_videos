@@ -1,6 +1,7 @@
 import { format } from "date-fns";
+import { etapaDoVideo } from "./etapas";
 import { nomeExibicao } from "./formato";
-import { ORDEM_CSV, ROTULO_STATUS } from "./status";
+import { ORDEM_CSV } from "./status";
 import type { Usuario, Video } from "./tipos";
 
 const d = (x: Date | null) => (x ? format(x, "dd/MM/yy") : "");
@@ -43,7 +44,7 @@ export function gerarCsvVideos(videos: Video[], usuarios: Usuario[]): string {
       d(v.data_envio),
       v.tema,
       v.observacoes,
-      ROTULO_STATUS[v.status].toUpperCase(),
+      etapaDoVideo(v).rotulo.toUpperCase(), // separa PRONTO de PUBLICADO pela data de publicação
       d(v.data_aprovacao),
       d(v.data_entrega),
       d(v.data_programada),

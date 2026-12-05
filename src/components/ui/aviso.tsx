@@ -10,24 +10,29 @@ export type Severidade = "erro" | "alerta" | "sucesso" | "info";
 const ICONE = { erro: CircleX, alerta: TriangleAlert, sucesso: CircleCheck, info: Info };
 const COR_ICONE = {
   erro: "text-tm-red",
-  // âmbar tem pouco contraste sobre branco: no ícone vai o laranja de apoio, o âmbar fica no fundo e na borda
+  // âmbar tem pouco contraste sobre branco: no ícone vai o laranja de apoio, o âmbar fica no fundo
   alerta: "text-tm-orange",
   sucesso: "text-tm-success",
   info: "text-tm-primary",
 };
-const CAIXA = {
-  erro: "bg-tm-red-soft border-tm-red",
-  alerta: "bg-tm-warning-soft border-tm-warning",
-  sucesso: "bg-tm-success-soft border-tm-success",
-  info: "bg-tm-primary-soft border-tm-primary",
-};
 
+/** Ícone da severidade para fundo claro. */
 export function IconeSeveridade({ tipo, className }: { tipo: Severidade; className?: string }) {
   const Icone = ICONE[tipo];
   return <Icone aria-hidden className={clsx(COR_ICONE[tipo], className)} />;
 }
 
-/** Caixa de aviso. O título fica sempre visível; a cor nunca é o único sinal. */
+/**
+ * Faixa de aviso com o canto direito cortado a 61°. Erro e alerta são sólidos (pedem atenção);
+ * sucesso e informação ficam no cinza, com o ícone colorido. O título fica sempre visível.
+ */
+const CAIXA: Record<Severidade, { caixa: string; icone: string }> = {
+  erro: { caixa: "bg-tm-red text-white", icone: "text-white" },
+  alerta: { caixa: "bg-tm-warning text-tm-black", icone: "text-tm-black" },
+  sucesso: { caixa: "bg-tm-background-gray text-tm-text", icone: "text-tm-success" },
+  info: { caixa: "bg-tm-background-gray text-tm-text", icone: "text-tm-primary" },
+};
+
 export function Aviso({
   tipo,
   titulo,
@@ -39,12 +44,14 @@ export function Aviso({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const Icone = ICONE[tipo];
+  const c = CAIXA[tipo];
   return (
-    <div role={tipo === "erro" ? "alert" : undefined} className={clsx("flex gap-3 rounded-lg border-l-4 p-3 text-sm", CAIXA[tipo], className)}>
-      <IconeSeveridade tipo={tipo} className="mt-0.5 size-5 shrink-0" />
+    <div role={tipo === "erro" ? "alert" : undefined} className={clsx("corte-canto flex gap-2.5 rounded-l-m py-3 pr-8 pl-3.5 text-[15px] leading-snug", c.caixa, className)}>
+      <Icone aria-hidden className={clsx("mt-px size-5 shrink-0", c.icone)} />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{titulo}</p>
-        {children && <div className="mt-1 text-tm-text">{children}</div>}
+        <p className="font-bold">{titulo}</p>
+        {children && <div className="mt-1 [&_a]:font-medium [&_a]:underline">{children}</div>}
       </div>
     </div>
   );

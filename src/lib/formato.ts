@@ -9,6 +9,22 @@ export function dataHora(d: Date | null | undefined): string {
   return d ? format(d, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : "—";
 }
 
+/** "04/12" no ano corrente; "04/12/25" em outro ano. */
+export function dataCurta(d: Date | null | undefined, agora = new Date()): string {
+  if (!d) return "—";
+  return format(d, d.getFullYear() === agora.getFullYear() ? "dd/MM" : "dd/MM/yy", { locale: ptBR });
+}
+
+/** Dias de calendário desde a data (0 = hoje); null sem data. */
+export function diasDesde(d: Date | null | undefined, agora = new Date()): number | null {
+  return d ? Math.max(0, differenceInCalendarDays(agora, d)) : null;
+}
+
+/** "1 dia", "6 dias". */
+export function dias(n: number): string {
+  return n === 1 ? "1 dia" : `${n} dias`;
+}
+
 /** "dezembro de 2026", para o meio da frase. */
 export function mesAno(d: Date): string {
   return format(d, "MMMM 'de' yyyy", { locale: ptBR });
@@ -44,11 +60,11 @@ export function saudacao(agora = new Date()): string {
 
 /** "Hoje", "Ontem", "há N dias" ou "Nunca acessou". */
 export function ultimoAcesso(d: Date | null | undefined): string {
-  if (!d) return "Nunca acessou";
-  const dias = differenceInCalendarDays(new Date(), d);
-  if (dias <= 0) return "Hoje";
-  if (dias === 1) return "Ontem";
-  return `Há ${dias} dias`;
+  const n = diasDesde(d);
+  if (n === null) return "Nunca acessou";
+  if (n === 0) return "Hoje";
+  if (n === 1) return "Ontem";
+  return `Há ${n} dias`;
 }
 
 /** Texto para busca: minúsculas e sem acentos. */

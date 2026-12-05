@@ -55,12 +55,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <Contexto.Provider value={api}>
       {children}
-      <div aria-live="polite" className="fixed right-4 bottom-4 z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
+      {/* No celular sobe acima das abas de baixo do parceiro (76 px + área segura do iPhone). */}
+      <div
+        aria-live="polite"
+        className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 lg:bottom-4"
+      >
         {lista.map((t) => (
           <div
             key={t.id}
             role={t.tipo === "erro" ? "alert" : "status"}
-            className={`flex items-start gap-3 rounded-lg border border-l-4 border-tm-surface-variant bg-white p-3 text-sm shadow-lg ${FUNDO[t.tipo]}`}
+            className={`flex items-start gap-3 rounded-l-m border border-l-4 border-tm-surface-variant bg-white p-3 text-[15px] shadow-lg ${FUNDO[t.tipo]}`}
           >
             <IconeSeveridade tipo={t.tipo} className="mt-0.5 size-5 shrink-0" />
             <p className="flex-1">{t.texto}</p>
