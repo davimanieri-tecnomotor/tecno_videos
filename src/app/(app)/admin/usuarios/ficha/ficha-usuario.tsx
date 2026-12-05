@@ -33,7 +33,7 @@ import { COL, convUsuario } from "@/lib/db";
 import { firebase } from "@/lib/firebase";
 import { data, dataHora, linkWhatsApp, nomeExibicao, ultimoAcesso } from "@/lib/formato";
 import { useDocumento } from "@/lib/hooks";
-import { enviadosPorMes } from "@/lib/metas";
+import { enviadosPorMes, temMeta } from "@/lib/metas";
 import { papel, termoAceito } from "@/lib/papeis";
 import type { Usuario } from "@/lib/tipos";
 
@@ -248,8 +248,8 @@ function AbaVideos({ u }: { u: Usuario }) {
     <div className="grid gap-6 lg:grid-cols-3">
       <MetaMensal usuario={u} videos={videos.dados} />
       <Cartao className="lg:col-span-2">
-        <TituloCartao>Vídeos enviados por mês</TituloCartao>
-        <GraficoMensal pontos={enviadosPorMes(videos.dados, 12)} />
+        <TituloCartao>Vídeos que contam para a meta</TituloCartao>
+        <GraficoMensal pontos={enviadosPorMes(videos.dados, 12, { soQueContam: true })} meta={temMeta(u) ? u.meta : undefined} />
       </Cartao>
       <Cartao className="lg:col-span-3">
         <TituloCartao>Vídeos ({videos.dados.length})</TituloCartao>

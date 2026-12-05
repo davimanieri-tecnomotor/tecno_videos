@@ -73,12 +73,16 @@ export function estaAtrasado(u: Usuario, videos: Video[]): ProgressoMes | null {
   return p.atingida ? null : p;
 }
 
-/** Vídeos enviados por mês nos últimos `n` meses (inclui o atual), com o ano. */
-export function enviadosPorMes(videos: Video[], n = 12, agora = new Date()): { mes: Date; total: number }[] {
+/**
+ * Vídeos enviados por mês nos últimos `n` meses (inclui o atual), com o ano.
+ * `soQueContam`: só os que valem para a meta (sem os recusados), para o gráfico com a linha da meta.
+ */
+export function enviadosPorMes(videos: Video[], n = 12, { soQueContam = false, agora = new Date() } = {}): { mes: Date; total: number }[] {
+  const validos = soQueContam ? videos.filter(contaParaMeta) : videos;
   const lista: { mes: Date; total: number }[] = [];
   for (let i = n - 1; i >= 0; i--) {
     const mes = startOfMonth(subMonths(agora, i));
-    lista.push({ mes, total: videos.filter((v) => v.data_envio && isSameMonth(v.data_envio, mes)).length });
+    lista.push({ mes, total: validos.filter((v) => v.data_envio && isSameMonth(v.data_envio, mes)).length });
   }
   return lista;
 }

@@ -17,7 +17,7 @@ import { useToast } from "@/components/ui/toast";
 import { marcarSugestao } from "@/lib/acoes";
 import { useProdutosTicket, useSugestoesDoUsuario, useTicketsDoUsuario, useVideosDoUsuario } from "@/lib/consultas";
 import { data, dataHora, nomeExibicao, saudacao } from "@/lib/formato";
-import { enviadosPorMes } from "@/lib/metas";
+import { enviadosPorMes, temMeta } from "@/lib/metas";
 import type { Sugestao } from "@/lib/tipos";
 
 function ItemSugestao({ s }: { s: Sugestao }) {
@@ -114,8 +114,12 @@ export default function InicioParceiro() {
         )}
 
         <Cartao className="lg:col-span-2">
-          <TituloCartao>Vídeos enviados por mês</TituloCartao>
-          {videos.carregando ? <Carregando /> : <GraficoMensal pontos={enviadosPorMes(videos.dados, 6)} />}
+          <TituloCartao>Vídeos que contam para a meta</TituloCartao>
+          {videos.carregando ? (
+            <Carregando />
+          ) : (
+            <GraficoMensal pontos={enviadosPorMes(videos.dados, 6, { soQueContam: true })} meta={temMeta(u) ? u.meta : undefined} />
+          )}
         </Cartao>
 
         <Cartao className="lg:col-span-2">
