@@ -13,7 +13,8 @@ import {
 } from "@/lib/consultas";
 import { data, numero, reais } from "@/lib/formato";
 import { REDES, type Usuario } from "@/lib/tipos";
-import { CartaoCupom, ordenarCupons } from "./cupons";
+import { ordenarCupons } from "@/lib/cupons";
+import { CartaoCupom } from "./cupons";
 import { Aviso } from "./ui/aviso";
 import { Botao, BotaoIcone, Campo, Carregando, Entrada, Linha, Linhas, Secao, Selecao, Total, Vazio } from "./ui/base";
 import { Dialogo, useConfirmar } from "./ui/dialogo";

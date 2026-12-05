@@ -47,6 +47,13 @@ export function podeTransitar(de: StatusVideo, para: StatusVideo, quem: "admin" 
   return (TRANSICOES[de] ?? []).some((t) => t.para === para && t.quem === quem);
 }
 
+/** Recusa sempre tem motivo, com pelo menos 5 caracteres (VID-03, D-13). */
+export const MINIMO_MOTIVO_RECUSA = 5;
+
+export function motivoRecusaValido(motivo: string): boolean {
+  return motivo.trim().length >= MINIMO_MOTIVO_RECUSA;
+}
+
 /**
  * Rótulo de um status gravado, com os nomes das etapas (src/lib/etapas.ts).
  * Para o vídeo inteiro use etapaDoVideo, que separa Pronto de Publicado pela data;

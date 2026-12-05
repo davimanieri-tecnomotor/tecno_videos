@@ -1,7 +1,7 @@
 # CAD · Cadastros e relatórios
 
 ### CAD-01 · Catálogos ligados por nome
-**Situação:** Vigente · **Onde está:** `src/components/cadastros.tsx`, `src/app/(app)/admin/configuracoes/page.tsx`
+**Situação:** Vigente · **Onde está:** `src/lib/catalogos.ts` (`nomeJaExiste`), `src/components/cadastros.tsx`, `src/app/(app)/admin/configuracoes/page.tsx`
 
 Especialidades, tipos de usuário, regiões de atuação e categorias de vídeo são listas de nomes. A ficha e o vídeo gravam o **nome** (não um id), por compatibilidade com o Flutter. Por isso:
 

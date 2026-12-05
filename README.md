@@ -12,7 +12,7 @@ Reescrita em Next.js do app Flutter **TecVideos** (repositório `tec_videos`), c
 
 | O quê | Versão | Para quê |
 |---|---|---|
-| Node.js | 20.9 ou mais novo (exigência do Next 16) | app e scripts |
+| Node.js | 22.12 ou mais novo (o Next 16 pede 20.9; os testes com Vitest 5 pedem 22.12) | app, scripts e testes |
 | Firebase CLI (`npm i -g firebase-tools`) | 15 | emuladores |
 | Java | 21 ou mais novo (o Firebase CLI 15 recusa o 17) | emuladores do Firestore e do Storage |
 
@@ -57,7 +57,9 @@ O `npm run seed` apaga tudo nos emuladores e cria as contas abaixo, com vídeos 
 | `npm run dev:emulador` | App ligado aos emuladores (`NEXT_PUBLIC_USE_FIREBASE_EMULATOR=true`) |
 | `npm run emuladores` | Sobe Auth (9099), Firestore (8080) e Storage (9199) no projeto `demo-tecvideos` |
 | `npm run seed` | Recria os dados de teste nos emuladores |
-| `npm run testar:regras` | Confere as regras propostas nos emuladores: 43 casos por perfil, permitido ou negado |
+| `npm test` | Testes das regras de negócio (Vitest, `src/**/*.test.ts`), em segundos e sem emulador |
+| `npm run test:observar` | Os mesmos testes, rodando de novo a cada arquivo salvo |
+| `npm run testar:regras` | Confere as regras propostas nos emuladores: 45 casos por perfil, permitido ou negado |
 | `npm run build` | Gera o site estático em `out/`, o mesmo que vai para o GitHub Pages. Não há `npm start`: para conferir o build, sirva `out/` com qualquer servidor estático |
 | `npm run lint` | ESLint |
 
@@ -71,7 +73,9 @@ Os scripts de emulador recusam rodar em projeto que não seja `demo-*`.
 
 ## Publicação (GitHub Pages)
 
-O site é **estático** (`output: "export"` em `next.config.ts`): toda a lógica roda no navegador, com o Firebase, sem servidor. O workflow `.github/workflows/pages.yml` gera e publica o site a cada push na `main`. **O site publicado usa a produção do Firebase.**
+O site é **estático** (`output: "export"` em `next.config.ts`): toda a lógica roda no navegador, com o Firebase, sem servidor. O workflow `.github/workflows/pages.yml` roda `npm test`, gera e publica o site a cada push na `main`; se um teste falhar, nada é publicado. **O site publicado usa a produção do Firebase.**
+
+Em todo push, em qualquer branch, e em todo pull request, `.github/workflows/testes.yml` roda os testes das regras de negócio, o lint, o build e o `testar:regras` nos emuladores (Java e `firebase-tools` instalados no próprio job).
 
 - **Pré-requisito, uma vez só:** em Settings → Pages do repositório, Source = **GitHub Actions**.
 - No Pages de projeto o site mora em `/tecno_videos`. O workflow passa esse caminho em `NEXT_PUBLIC_BASE_PATH`; sem a variável, o build serve na raiz (o `npm run dev` continua em http://localhost:3000).
@@ -103,11 +107,13 @@ src/
       admin/               painel, vídeos, usuários (+ ficha ?id=), cadastros
       gestor/              quadro de edição, categorias
   components/              telas compartilhadas e ui/ (botões, campos, diálogo, toast, aviso)
-  lib/                     firebase, tipos, conversores (db.ts), consultas, ações, status, papéis, metas, caminho (subcaminho do Pages)
+  lib/                     firebase, tipos, conversores (db.ts), consultas, ações, status, papéis, metas, envio, entrega,
+                           cupons, catálogos, caminho (subcaminho do Pages); cada regra com o seu *.test.ts ao lado
+  testes/                  dados de exemplo dos testes (fabrica.ts)
 public/                    logos, ícones do app e service worker (sw.js)
 firebase/                  regras propostas e índices
 scripts/                   emuladores, seed e teste de regras
-.github/workflows/         build e publicação no GitHub Pages
+.github/workflows/         testes em todo push; build e publicação no GitHub Pages
 ```
 
 - **Autenticação no navegador.** Toda a área logada depende do Firebase Auth no cliente; o HTML gerado no build é só a casca, e os dados chegam depois do login.
@@ -184,7 +190,7 @@ Arquivos: `firebase/firestore.rules` e `firebase/storage.rules`. Os emuladores j
 
 - "Admin" = `Administrador` ou `Teste`; "Gestor" = `Gestor de vídeos` ou `Teste`; "parceiro" = `Usuário` ou `Teste`. Toda permissão exige `status == true`.
 - Conta desativada ou sem ficha não lê nem grava nada além da própria ficha.
-- Teste automatizado: `npm run testar:regras` (43 casos, todos passando).
+- Teste automatizado: `npm run testar:regras` (45 casos, todos passando), também no GitHub Actions a cada push.
 
 ### Antes de publicar
 
@@ -214,5 +220,5 @@ O projeto segue desenvolvimento guiado por especificação: as regras de negóci
 - Contra a produção só foram abertas telas para prints, o que grava apenas o último acesso da conta usada. Nenhum fluxo de escrita foi testado lá, e as regras novas não foram publicadas.
 - Não há backend (Admin SDK ou Functions). A conta nova é criada por um app secundário do Firebase no navegador do admin, e não dá para apagar contas do Auth pelo app.
 - Métricas de rede continuam como array em `rede_social.historico`, agora com `arrayUnion` (sem regravar o array inteiro), mas não em subcoleção (recomendação 14.2.8).
-- Sem testes automatizados de interface. Os fluxos foram conferidos à mão no navegador, contra os emuladores, com cada perfil do seed, inclusive em tela de iPhone e de Android emulada no Chrome. **[SUPOSIÇÃO]** Em aparelho real (Safari do iOS, Chrome do Android) ainda não foi testado; para verificar, abra o site publicado no celular e instale.
+- As regras de negócio (`src/lib`) e as regras do Firebase têm testes automáticos; as telas, não. Os fluxos foram conferidos à mão no navegador, contra os emuladores, com cada perfil do seed, inclusive em tela de iPhone e de Android emulada no Chrome. **[SUPOSIÇÃO]** Em aparelho real (Safari do iOS, Chrome do Android) ainda não foi testado; para verificar, abra o site publicado no celular e instale.
 - Fonte Paralucent não incluída.

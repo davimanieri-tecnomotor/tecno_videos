@@ -24,3 +24,4 @@ Este projeto segue desenvolvimento guiado por especificação. Antes de mudar co
 - Mudança de regra de negócio só com uma spec aprovada em `docs/specs/funcionalidades/NNN-nome/` (spec → plano → tarefas). Dúvida de negócio é perguntada, nunca presumida.
 - Ao terminar, atualize os requisitos afetados, `docs/specs/decisoes.md` e a situação da spec.
 - Princípios que valem sempre (banco compartilhado com o Flutter, sem backend, verificação): `docs/specs/principios.md`.
+- Regra de negócio fica em `src/lib` e tem teste em `src/lib/<módulo>.test.ts` com o ID do requisito no nome do caso. Rode `npm test` antes de terminar; o CI roda testes, lint, build e as regras do Firebase em todo push.

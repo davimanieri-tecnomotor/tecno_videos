@@ -28,6 +28,10 @@ O app FlutterFlow (outro repositório) continua em uso e grava no mesmo Firebase
 | Meta mensal | `src/lib/metas.ts` |
 | Gravação no banco | `src/lib/acoes.ts` |
 | Leitura e conversão do banco | `src/lib/db.ts`, `src/lib/consultas.ts` |
+| Arquivos do envio e reenvio | `src/lib/envio.ts` |
+| Finalizar a edição (link e data) | `src/lib/entrega.ts` |
+| Cupons (situação e validade) | `src/lib/cupons.ts` |
+| Nomes repetidos nos catálogos | `src/lib/catalogos.ts` |
 
 Tela não recalcula regra: importa daqui. Se a regra mudar, muda no módulo e no requisito, juntos.
 
@@ -61,6 +65,7 @@ As 5 etapas (1 Em análise, 2 Aprovado, 3 Em edição, 4 Pronto, 5 Publicado; Re
 
 Antes de dar uma tarefa por terminada:
 
+- `npm test` passando, com caso novo para cada regra criada ou mudada em `src/lib` (o ID do requisito no nome do caso);
 - `npm run lint` e `npx tsc --noEmit` sem erros;
 - `NEXT_PUBLIC_BASE_PATH=/tecno_videos npm run build` passando;
 - `npm run testar:regras` quando mexer em `firebase/*.rules` ou no que elas protegem;

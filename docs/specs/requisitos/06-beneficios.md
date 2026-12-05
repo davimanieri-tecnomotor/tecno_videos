@@ -28,7 +28,7 @@ O admin registra os compromissos do parceiro (texto livre); o parceiro vê a lis
 O admin lança medições por rede (inscritos e visualizações, com a data). Cada medição entra no histórico daquela rede sem apagar as anteriores.
 
 ### BEN-06 · Cupons de indicação
-**Situação:** Vigente · **Onde está:** `src/components/relatorio.tsx`, `src/components/cupons.tsx`, `src/lib/acoes.ts` (`criarTicket`, `fimDoTicket`)
+**Situação:** Vigente · **Onde está:** `src/lib/cupons.ts` (`situacaoCupom`, `ordenarCupons`, `fimDoTicket`), `src/components/relatorio.tsx`, `src/components/cupons.tsx`, `src/lib/acoes.ts` (`criarTicket`)
 
 O admin cria um cupom para o parceiro escolhendo um produto de cupom, o código, a validade em meses e a quantidade já vendida.
 
@@ -41,7 +41,7 @@ O admin cria um cupom para o parceiro escolhendo um produto de cupom, o código,
 - **Dado** o código "OFICINA10" já usado, **quando** o admin cria outro cupom com ele, **então** vê "O código "OFICINA10" já está em uso em outro cupom".
 
 ### BEN-07 · Meta de vendas batida depois da validade
-**Situação:** Em aberto · **Onde está:** `src/components/cupons.tsx` (`situacaoCupom`)
+**Situação:** Em aberto · **Onde está:** `src/lib/cupons.ts` (`situacaoCupom`)
 
 **Comportamento provisório:** cupom com vendas na meta aparece como "Meta atingida", mesmo que a meta tenha sido batida depois da validade; "Validade vencida" é só para quem não chegou. Como a quantidade é digitada pelo admin sem data por venda, o app não sabe quando cada venda aconteceu.
 

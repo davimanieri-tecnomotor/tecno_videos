@@ -1,0 +1,56 @@
+# Confere o app a cada push e pull request, em qualquer branch:
+# - regras de negócio (Vitest, src/**/*.test.ts), lint e o build estático;
+# - regras do Firestore e do Storage nos emuladores (scripts/testar-regras.mjs), sem tocar a produção.
+name: Testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Regras de negócio, lint e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /tecno_videos
+
+  regras-firebase:
+    name: Regras do Firebase (emuladores)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # O emulador do Firestore roda em Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: emuladores-firebase-15
+      - run: npm ci
+      - run: npm install -g firebase-tools@15
+      - name: Seed e testes das regras nos emuladores
+        run: firebase emulators:exec --project demo-tecvideos --only auth,firestore,storage "npm run seed && npm run testar:regras"

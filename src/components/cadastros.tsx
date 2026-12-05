@@ -5,7 +5,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { apagar, criarItemCatalogo, criarProduto, criarProdutoTicket } from "@/lib/acoes";
 import { useCatalogo, useProdutos, useProdutosTicket } from "@/lib/consultas";
 import type { ColecaoCatalogo } from "@/lib/db";
-import { reais, semAcento } from "@/lib/formato";
+import { nomeJaExiste } from "@/lib/catalogos";
+import { reais } from "@/lib/formato";
 import { lerNumero } from "./relatorio";
 import { Aviso } from "./ui/aviso";
 import { Botao, BotaoIcone, Campo, Carregando, Entrada, Linha, Linhas, Secao, Vazio } from "./ui/base";
@@ -43,7 +44,7 @@ export function CadastroCatalogo({
   const [gravando, setGravando] = useState(false);
   const idErro = useId();
 
-  const duplicado = !!nome.trim() && itens.dados.some((i) => semAcento(i.nome.trim()) === semAcento(nome.trim()));
+  const duplicado = nomeJaExiste(nome, itens.dados.map((i) => i.nome));
 
   async function adicionar(e: React.FormEvent) {
     e.preventDefault();

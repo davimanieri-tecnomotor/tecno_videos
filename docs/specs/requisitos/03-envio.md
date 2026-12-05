@@ -6,7 +6,7 @@
 Só parceiro (Usuário ou Teste) com conta ativa e termo aceito envia. O vídeo nasce **Em análise** (`status` Pendente), com a data do servidor e o dono igual a quem enviou; as regras recusam outro status ou outro dono.
 
 ### ENV-02 · O que o envio precisa ter
-**Situação:** Vigente · **Onde está:** `src/app/(app)/parceiro/enviar/formulario-envio.tsx`
+**Situação:** Vigente · **Onde está:** `src/lib/envio.ts` (`triarArquivos`), `src/app/(app)/parceiro/enviar/formulario-envio.tsx`
 
 | Campo | Regra |
 |---|---|
@@ -32,7 +32,7 @@ Os brutos vão para `users/{uid do dono}/uploads/`, com a extensão real do arqu
 Cada vídeo mostra a etapa (cor, ícone e "N · Nome"), uma frase do que acontece agora e a trilha das 5 etapas. Exemplos: "Aprovado em 03/12. Na fila da equipe de edição."; "Pronto. A publicação está marcada para 10/12 no Instagram."
 
 ### ENV-05 · Recusado pode ser reenviado uma vez
-**Situação:** Vigente (confirmada em 05/12/2026), garantida só na interface · **Onde está:** `src/app/(app)/parceiro/enviar/formulario-envio.tsx` (`jaReenviado`), `src/app/(app)/parceiro/page.tsx`
+**Situação:** Vigente (confirmada em 05/12/2026), garantida só na interface · **Onde está:** `src/lib/envio.ts` (`podeReenviar`, `reenvioDe`), `src/app/(app)/parceiro/enviar/formulario-envio.tsx`, `src/app/(app)/parceiro/page.tsx`
 
 O reenvio é um vídeo novo, Em análise, com `reenvio_de` apontando o recusado e o formulário já preenchido com tema e observações dele. Cada recusado tem **um** reenvio: depois disso, o botão some e o recusado mostra "Já reenviado em dd/MM". Se o reenvio também for recusado, ele pode ser reenviado uma vez (é outro vídeo).
 

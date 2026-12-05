@@ -116,17 +116,17 @@ export function frase(v: Video, perspectiva: "parceiro" | "equipe", agora = new 
   const p = perspectiva === "parceiro";
   switch (chave) {
     case "analise":
-      return p ? `Enviado em ${dataCurta(v.data_envio)}. A Tecnomotor vai aprovar ou recusar.` : `Enviado em ${dataCurta(v.data_envio)}. Esperando aprovação.`;
+      return p ? `Enviado em ${dataCurta(v.data_envio, agora)}. A Tecnomotor vai aprovar ou recusar.` : `Enviado em ${dataCurta(v.data_envio, agora)}. Esperando aprovação.`;
     case "aprovado":
-      return `Aprovado em ${dataCurta(v.data_aprovacao ?? v.data_envio)}. Na fila da ${p ? "equipe de edição" : "edição"}.`;
+      return `Aprovado em ${dataCurta(v.data_aprovacao ?? v.data_envio, agora)}. Na fila da ${p ? "equipe de edição" : "edição"}.`;
     case "edicao":
-      return p ? `A equipe está editando desde ${dataCurta(v.data_edicao)}.` : `Em edição desde ${dataCurta(v.data_edicao)}.`;
+      return p ? `A equipe está editando desde ${dataCurta(v.data_edicao, agora)}.` : `Em edição desde ${dataCurta(v.data_edicao, agora)}.`;
     case "pronto":
       return v.data_programada
-        ? `Pronto. A publicação está marcada para ${dataCurta(v.data_programada)}${naRede(v.rede)}.`
+        ? `Pronto. A publicação está marcada para ${dataCurta(v.data_programada, agora)}${naRede(v.rede)}.`
         : "Pronto. Falta marcar a data de publicação.";
     case "publicado":
-      return `No ar${naRede(v.rede)} desde ${dataCurta(v.data_programada)}.`;
+      return `No ar${naRede(v.rede)} desde ${dataCurta(v.data_programada, agora)}.`;
     case "recusado":
       return v.motivo_recusa ? `Motivo: ${v.motivo_recusa}` : "A Tecnomotor não informou o motivo.";
     default:

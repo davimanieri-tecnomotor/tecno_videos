@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { addYears, format } from "date-fns";
 import { CheckCheck, Download, Play, TriangleAlert, X } from "lucide-react";
 import { clsx } from "clsx";
 import { useUsuario } from "@/components/auth-provider";
@@ -18,6 +17,7 @@ import { usuariosPorId } from "@/lib/agrupar";
 import { useCatalogo, useTodosUsuarios, useTodosVideos } from "@/lib/consultas";
 import { baixarArquivo, gerarCsvVideos } from "@/lib/csv";
 import { COL } from "@/lib/db";
+import { dataPublicacaoValida, linkEntregaValido, maximoPublicacao } from "@/lib/entrega";
 import { ETAPA, chaveEtapa, desdeQuando } from "@/lib/etapas";
 import { dataCurta, nomeExibicao } from "@/lib/formato";
 import { STATUS } from "@/lib/status";
@@ -36,9 +36,9 @@ function FormularioEntrega({ video, aoFechar, aoEntregar }: { video: Video; aoFe
   const [tentou, setTentou] = useState(false);
   const [gravando, setGravando] = useState(false);
 
-  const maximo = format(addYears(new Date(), 1), "yyyy-MM-dd'T'HH:mm");
-  const linkValido = /^https?:\/\/\S+\.\S+/i.test(link.trim());
-  const dataValida = !!quando && quando <= maximo;
+  const maximo = maximoPublicacao();
+  const linkValido = linkEntregaValido(link);
+  const dataValida = dataPublicacaoValida(quando);
   const erroLink = tentou && !linkValido ? "Cole o link completo, começando com https://" : null;
   const erroData = tentou && !dataValida ? "Informe a data e a hora da publicação (até 1 ano a partir de hoje)." : null;
   const jaPassou = !!quando && new Date(quando) <= new Date();

@@ -34,7 +34,7 @@ Não há volta de etapa pela interface. O gestor só pode mudar os campos da edi
 - **Dado** um vídeo Pronto, **quando** o gestor abre o diálogo, **então** não há ação, só Fechar.
 
 ### VID-03 · Recusa sempre tem motivo
-**Situação:** Vigente (confirmada em 05/12/2026) · **Onde está:** `src/components/dialogo-recusa.tsx`, `src/lib/acoes.ts` (`recusarVideo`)
+**Situação:** Vigente (confirmada em 05/12/2026) · **Onde está:** `src/lib/status.ts` (`motivoRecusaValido`), `src/components/dialogo-recusa.tsx`, `src/lib/acoes.ts` (`recusarVideo`)
 
 Recusar exige um motivo de pelo menos 5 caracteres, que o parceiro vê na aba Vídeos. O admin recusa em Em análise; o gestor recusa em Aprovado ou Em edição. A recusa do admin grava quem decidiu e quando (`aprovado_por`, `data_aprovacao`).
 
@@ -52,7 +52,7 @@ Ao aprovar, o admin pode ajustar as observações (começam com o que o parceiro
 "Começar edição" pede confirmação, porque o parceiro passa a ver o vídeo como Em edição. Grava `data_edicao`.
 
 ### VID-06 · Finalizar a edição
-**Situação:** Vigente · **Onde está:** `src/app/(app)/gestor/quadro.tsx` (`FormularioEntrega`), `src/lib/acoes.ts` (`finalizarEdicao`)
+**Situação:** Vigente · **Onde está:** `src/lib/entrega.ts`, `src/app/(app)/gestor/quadro.tsx` (`FormularioEntrega`), `src/lib/acoes.ts` (`finalizarEdicao`)
 
 O gestor informa:
 

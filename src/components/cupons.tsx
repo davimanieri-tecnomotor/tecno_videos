@@ -2,31 +2,17 @@
 
 import { CircleCheck, Clock, TriangleAlert, type LucideIcon } from "lucide-react";
 import { clsx } from "clsx";
+import { situacaoCupom, type SituacaoCupom } from "@/lib/cupons";
 import { data } from "@/lib/formato";
 import type { ProdutoTicket, Ticket } from "@/lib/tipos";
 import { Segmentos } from "./ui/base";
 import { Tag, type TomTag } from "./ui/tag";
-
-export type SituacaoCupom = "atingido" | "andamento" | "vencido";
-
-export function situacaoCupom(t: Ticket, meta: number | undefined, agora = new Date()): SituacaoCupom {
-  // Meta batida continua batida depois da validade: o vencido é só para quem não chegou lá.
-  if (meta !== undefined && meta > 0 && t.qtd >= meta) return "atingido";
-  if (t.dataFim && t.dataFim < agora) return "vencido";
-  return "andamento";
-}
 
 const SELO: Record<SituacaoCupom, { tom: TomTag; icone: LucideIcon; texto: string }> = {
   atingido: { tom: "verde", icone: CircleCheck, texto: "Meta atingida" },
   andamento: { tom: "claro", icone: Clock, texto: "Em andamento" },
   vencido: { tom: "alerta", icone: TriangleAlert, texto: "Validade vencida" },
 };
-
-/** Vencidos por último; a ordem do banco vale entre os demais. */
-export function ordenarCupons(tickets: Ticket[], metaPorIdCustom: Map<string, ProdutoTicket>): Ticket[] {
-  const vencido = (t: Ticket) => Number(situacaoCupom(t, metaPorIdCustom.get(t.id_produto_custom)?.qtd) === "vencido");
-  return [...tickets].sort((a, b) => vencido(a) - vencido(b));
-}
 
 /** Um cupom de indicação: código, situação, produto e validade, e as vendas em segmentos ("4 de 10"). */
 export function CartaoCupom({ ticket, produto, acoes }: { ticket: Ticket; produto?: ProdutoTicket; acoes?: React.ReactNode }) {

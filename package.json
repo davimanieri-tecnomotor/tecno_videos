@@ -9,7 +9,9 @@
     "lint": "eslint",
     "emuladores": "node scripts/emuladores.mjs",
     "seed": "node scripts/seed-emulador.mjs",
-    "testar:regras": "node scripts/testar-regras.mjs"
+    "testar:regras": "node scripts/testar-regras.mjs",
+    "test": "vitest run",
+    "test:observar": "vitest"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -22,13 +24,14 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "firebase-admin": "^14.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

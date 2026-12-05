@@ -13,6 +13,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Botao, Carregando, classeBotao, Linha, Linhas, Secao, TituloPagina, Vazio } from "@/components/ui/base";
 import { Dialogo } from "@/components/ui/dialogo";
 import { useVideosDoUsuario } from "@/lib/consultas";
+import { reenvioDe } from "@/lib/envio";
 import { ETAPA, ETAPAS, chaveEtapa, type ChaveEtapa } from "@/lib/etapas";
 import { dataCurta, mesAnoInicio } from "@/lib/formato";
 import { enviadosPorMes, mesesAbaixoDaMeta, metasDosMeses } from "@/lib/metas";
@@ -106,8 +107,7 @@ export function ListaHistorico() {
 
   const aberto = videos.dados.find((v) => v.id === params.get("video")) ?? null;
   // Recusado que já ganhou um reenvio não oferece outro: o parceiro vai direto ao reenvio.
-  const reenvioDe = (id: string) => videos.dados.find((v) => v.reenvio_de === id) ?? null;
-  const reenvioDoAberto = aberto ? reenvioDe(aberto.id) : null;
+  const reenvioDoAberto = aberto ? reenvioDe(videos.dados, aberto.id) : null;
   const abrir = (id: string | null) => router.replace(id ? `${pathname}?video=${id}` : pathname, { scroll: false });
 
   const filtrados = filtro === "todos" ? videos.dados : videos.dados.filter((v) => chaveEtapa(v) === filtro);
@@ -144,7 +144,7 @@ export function ListaHistorico() {
             ) : (
               <ul className="mt-2 flex flex-col">
                 {filtrados.map((v) => {
-                  const reenvio = v.status === STATUS.recusado ? reenvioDe(v.id) : null;
+                  const reenvio = v.status === STATUS.recusado ? reenvioDe(videos.dados, v.id) : null;
                   return (
                     <ItemVideo key={v.id} video={v} aoAbrir={() => abrir(v.id)} extra={reenvio ? `Já reenviado em ${dataCurta(reenvio.data_envio)}.` : undefined} />
                   );

@@ -14,9 +14,9 @@ import { Tag } from "@/components/ui/tag";
 import { useToast } from "@/components/ui/toast";
 import { marcarSugestao } from "@/lib/acoes";
 import { useSugestoesDoUsuario, useVideosDoUsuario } from "@/lib/consultas";
+import { podeReenviar } from "@/lib/envio";
 import { dataCurta, diasDesde, mesAno } from "@/lib/formato";
 import { mesesAbaixoDaMeta, progressoDoMes, temMeta } from "@/lib/metas";
-import { STATUS } from "@/lib/status";
 import type { Sugestao, Usuario, Video } from "@/lib/tipos";
 
 /** Recusado some de "Precisa de você" depois disso (continua em Vídeos, com o Reenviar). */
@@ -175,8 +175,7 @@ export default function InicioParceiro() {
   // Recusado recente que ainda não ganhou reenvio: é a vez do parceiro.
   const recusados = videos.dados.filter(
     (v) =>
-      v.status === STATUS.recusado &&
-      !videos.dados.some((x) => x.reenvio_de === v.id) &&
+      podeReenviar(v, videos.dados) &&
       (diasDesde(v.data_aprovacao ?? v.data_envio) ?? 0) <= DIAS_RECUSADO_PENDENTE,
   );
   const pautas = sugestoes.dados.filter((s) => !s.feito);

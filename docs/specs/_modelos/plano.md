@@ -22,4 +22,4 @@ Como implementar a [spec](spec.md). Se o plano esbarrar numa dúvida de regra, e
 
 ## Verificação
 
-- <!-- Como cada critério de aceite será conferido; prints necessários. -->
+- <!-- Como cada critério de aceite será conferido: teste em src/lib/*.test.ts (com o ID), teste de regras do Firebase ou passo à mão no emulador; prints necessários. -->

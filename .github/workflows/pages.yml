@@ -1,4 +1,5 @@
-# Gera o site estático (next build com output: "export") e publica no GitHub Pages a cada push no main.
+# Roda os testes das regras de negócio, gera o site estático (next build com output: "export")
+# e publica no GitHub Pages a cada push no main.
 # Pré-requisito único no repositório: Settings > Pages > Build and deployment > Source = "GitHub Actions".
 name: Publicar no GitHub Pages
 
@@ -28,6 +29,8 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
+      # Não publica se uma regra de negócio quebrou (src/**/*.test.ts).
+      - run: npm test
       - run: npm run build
         env:
           # Site de projeto: https://<conta>.github.io/<repositório>/ — o app inteiro mora nesse subcaminho.

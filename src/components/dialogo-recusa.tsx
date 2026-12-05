@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MINIMO_MOTIVO_RECUSA, motivoRecusaValido } from "@/lib/status";
 import { AreaTexto, Botao, Campo } from "./ui/base";
 import { Dialogo } from "./ui/dialogo";
 
@@ -40,7 +41,7 @@ export function DialogoRecusa({
           <Botao variante="secundario" onClick={aoFechar} disabled={gravando}>
             Cancelar
           </Botao>
-          <Botao variante="perigo" onClick={confirmar} carregando={gravando} disabled={motivo.trim().length < 5}>
+          <Botao variante="perigo" onClick={confirmar} carregando={gravando} disabled={!motivoRecusaValido(motivo)}>
             Recusar
           </Botao>
         </>
@@ -49,7 +50,7 @@ export function DialogoRecusa({
       <p className="mb-4 text-[15px]">
         O parceiro vê o motivo na aba <strong>Vídeos</strong> e pode reenviar <strong>{tema || "o vídeo"}</strong> com os ajustes.
       </p>
-      <Campo rotulo="Motivo da recusa" obrigatorio ajuda="Seja específico: o que precisa mudar para o vídeo ser aprovado (mínimo de 5 caracteres).">
+      <Campo rotulo="Motivo da recusa" obrigatorio ajuda={`Seja específico: o que precisa mudar para o vídeo ser aprovado (mínimo de ${MINIMO_MOTIVO_RECUSA} caracteres).`}>
         {(id, desc) => <AreaTexto id={id} aria-describedby={desc} value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={1000} />}
       </Campo>
     </Dialogo>

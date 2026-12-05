@@ -12,16 +12,13 @@ import { Dialogo, useConfirmar } from "@/components/ui/dialogo";
 import { useToast } from "@/components/ui/toast";
 import { apagarArquivo, enviarVideo, marcarSugestao, subirArquivo, urlDoArquivo } from "@/lib/acoes";
 import { useSugestoesDoUsuario, useVideosDoUsuario } from "@/lib/consultas";
+import { MAX_ARQUIVOS, MAX_BYTES, reenvioDe, TIPOS_ACEITOS, triarArquivos } from "@/lib/envio";
 import { mensagemDeErro } from "@/lib/erros";
 import { tamanhoArquivo } from "@/lib/formato";
 import { TEXTO_TERMO } from "@/lib/papeis";
 import { STATUS } from "@/lib/status";
 import type { ArquivoBruto } from "@/lib/tipos";
 
-const MAX_ARQUIVOS = 5;
-/** Limite por arquivo adotado no app novo; o original não tinha. */
-const MAX_BYTES = 2 * 1024 * 1024 * 1024;
-const TIPOS_ACEITOS = ".mp4,.mov,video/mp4,video/quicktime";
 
 interface Envio {
   chave: string;
@@ -33,10 +30,6 @@ interface Envio {
   url?: string;
   erro?: string;
   tarefa?: UploadTask;
-}
-
-function ehVideoAceito(f: File) {
-  return /\.(mp4|mov)$/i.test(f.name) || f.type === "video/mp4" || f.type === "video/quicktime";
 }
 
 /**
@@ -69,7 +62,7 @@ function Formulario({ reenvioId, sugestaoInicial, aoEnviar }: { reenvioId: strin
   const sugestoes = useSugestoesDoUsuario(u.id);
   const videos = useVideosDoUsuario(u.id);
   // Cada recusado tem um reenvio só; o link antigo de "Enviar novamente" vira um envio comum.
-  const jaReenviado = !!reenvioId && videos.dados.some((v) => v.reenvio_de === reenvioId);
+  const jaReenviado = !!reenvioId && !!reenvioDe(videos.dados, reenvioId);
   const reenvio = jaReenviado ? undefined : videos.dados.find((v) => v.id === reenvioId && v.status === STATUS.recusado);
 
   const [tema, setTema] = useState("");
@@ -115,18 +108,9 @@ function Formulario({ reenvioId, sugestaoInicial, aoEnviar }: { reenvioId: strin
 
   function escolher(lista: FileList | null) {
     if (!lista) return;
-    const livres = MAX_ARQUIVOS - arquivos.length;
-    const escolhidos = Array.from(lista);
-    if (escolhidos.length > livres) toast.alerta(`Cada vídeo aceita até ${MAX_ARQUIVOS} arquivos. Só os ${livres} primeiros foram adicionados.`);
-    for (const f of escolhidos.slice(0, Math.max(0, livres))) {
-      if (!ehVideoAceito(f)) {
-        toast.alerta(`"${f.name}" não é MP4 nem MOV.`);
-        continue;
-      }
-      if (f.size > MAX_BYTES) {
-        toast.alerta(`"${f.name}" tem ${tamanhoArquivo(f.size)}. O limite é ${tamanhoArquivo(MAX_BYTES)} por arquivo.`);
-        continue;
-      }
+    const { aceitos, avisos } = triarArquivos(Array.from(lista), arquivos.length);
+    avisos.forEach((a) => toast.alerta(a));
+    for (const f of aceitos) {
       const { tarefa, caminho } = subirArquivo(u.id, "uploads", f);
       const chave = caminho;
       setArquivos((l) => [...l, { chave, nome: f.name, tamanho: f.size, progresso: 0, estado: "enviando", caminho, tarefa }]);

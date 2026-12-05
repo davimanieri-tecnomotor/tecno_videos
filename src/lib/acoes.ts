@@ -1,4 +1,3 @@
-import { addMonths } from "date-fns";
 import {
   addDoc,
   arrayRemove,
@@ -19,8 +18,9 @@ import { createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 
 import { deleteObject, getDownloadURL, ref as refStorage, uploadBytesResumable, type UploadTask } from "firebase/storage";
 import { COL, refUsuario } from "./db";
 import { firebase, firebaseSecundario } from "./firebase";
+import { fimDoTicket } from "./cupons";
 import { VERSAO_TERMO } from "./papeis";
-import { STATUS, type StatusVideo } from "./status";
+import { MINIMO_MOTIVO_RECUSA, motivoRecusaValido, STATUS, type StatusVideo } from "./status";
 import type { ArquivoBruto, ProdutoTicket, Usuario, Video } from "./tipos";
 
 const db = () => firebase().db;
@@ -110,6 +110,7 @@ export async function aprovarVideo(video: Video, adminUid: string, observacoes: 
 
 /** Recusa com motivo obrigatório. Na etapa do admin grava também quem decidiu e quando. */
 export async function recusarVideo(video: Video, uid: string, motivo: string, quem: "admin" | "gestor") {
+  if (!motivoRecusaValido(motivo)) throw new Error(`Escreva o motivo da recusa, com pelo menos ${MINIMO_MOTIVO_RECUSA} caracteres.`);
   await updateDoc(video.ref, {
     status: STATUS.recusado,
     motivo_recusa: motivo.trim(),
@@ -341,10 +342,6 @@ export async function criarProdutoTicket(p: { nome: string; codigo: string; valo
 }
 
 /** Fim da validade. addMonths limita o dia ao fim do mês (31/01 + 1 mês = 28 ou 29/02; corrige B-C5). */
-export function fimDoTicket(inicio: Date, meses: number): Date {
-  return addMonths(inicio, meses);
-}
-
 /** Cria o cupom. O código precisa ser único entre todos os cupons (recomendação 14.2, item 10). */
 export async function criarTicket(parceiro: DocumentReference, produto: ProdutoTicket, codigo: string, meses: number, qtd: number) {
   const existentes = await getDocs(query(collection(db(), COL.ticket), where("nome", "==", codigo.trim())));

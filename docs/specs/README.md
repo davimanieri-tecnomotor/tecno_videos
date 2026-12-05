@@ -32,7 +32,7 @@ O TecVideos segue desenvolvimento guiado por especificação: **o que o app deve
 2. **Revisar.** A spec muda de `Rascunho` para `Aprovada` quando o responsável pelo negócio concorda. Sem spec aprovada, não se implementa.
 3. **Planejar.** O `plano.md` diz como: arquivos, dados novos, regras do Firestore, compatibilidade com o Flutter, riscos.
 4. **Quebrar em tarefas.** O `tarefas.md` é uma lista de passos pequenos, cada um com a verificação que prova que terminou.
-5. **Implementar** seguindo as tarefas. Se a implementação mostrar que a spec estava errada, volte e corrija a spec antes de seguir.
+5. **Implementar** seguindo as tarefas, com um teste para cada critério de aceite que dá para conferir sem tela. Se a implementação mostrar que a spec estava errada, volte e corrija a spec antes de seguir.
 6. **Fechar.** Atualize os requisitos em `requisitos/` (a regra passa a `Vigente`), registre a decisão em `decisoes.md` se houver, e marque a spec como `Concluída`.
 
 **Não precisa de spec:** correção de texto, bug que não muda regra, ajuste visual dentro do design já documentado no README. Nesses casos, se o código contrariar um requisito, quem está certo é o requisito.
@@ -47,6 +47,7 @@ O TecVideos segue desenvolvimento guiado por especificação: **o que o app deve
   - `Revogada`: não vale mais.
 - **Critério de aceite** no formato *Dado / Quando / Então*, com um exemplo concreto quando houver número ou data.
 - **Onde está** aponta o arquivo que implementa a regra (`src/lib/metas.ts`), para quem for mudar saber por onde começar.
+- **Teste:** a regra que tem lógica em `src/lib` tem casos em `src/lib/<módulo>.test.ts`, com o ID no nome (`describe("MET-04 · quais meses são cobrados")`). Para achar os testes de uma regra, procure o ID. `npm test` roda todos em poucos segundos, sem emulador; o GitHub Actions roda os testes, o lint, o build e as regras do Firebase em todo push, e a `main` só publica com os testes passando.
 - Funcionalidades numeradas em ordem (`001`, `002`…), com nome curto em português e sem acento no nome da pasta.
 
 ## Funcionalidades

@@ -8,12 +8,12 @@ Lê e grava os mesmos campos que o Flutter, com os mesmos textos de status, e ac
 ### RNF-02 · Segurança nas regras do banco
 **Situação:** Vigente (regras propostas, ainda não publicadas) · **Onde está:** `firebase/firestore.rules`, `firebase/storage.rules`, `scripts/testar-regras.mjs`
 
-Toda permissão de leitura e escrita está nas regras do Firestore e do Storage, com conta ativa obrigatória. `npm run testar:regras` cobre os papéis contra os emuladores. Antes de publicar as regras, seguir o roteiro do README ("Antes de publicar").
+Toda permissão de leitura e escrita está nas regras do Firestore e do Storage, com conta ativa obrigatória. `npm run testar:regras` cobre os papéis contra os emuladores, e o GitHub Actions roda esses testes em todo push (`.github/workflows/testes.yml`). Antes de publicar as regras, seguir o roteiro do README ("Antes de publicar").
 
 ### RNF-03 · Sem backend, publicado como site estático
 **Situação:** Vigente · **Onde está:** `next.config.ts`, `.github/workflows/`
 
-Exportação estática no GitHub Pages, sob o caminho `/tecno_videos`. Push na `main` publica. Nenhuma funcionalidade pode depender de servidor próprio; o que precisar (ex.: apagar conta do Auth) fica fora ou vai para uma spec que discuta a alternativa.
+Exportação estática no GitHub Pages, sob o caminho `/tecno_videos`. Push na `main` publica, se os testes das regras de negócio passarem. Nenhuma funcionalidade pode depender de servidor próprio; o que precisar (ex.: apagar conta do Auth) fica fora ou vai para uma spec que discuta a alternativa.
 
 ### RNF-04 · Tempo real e consultas simples
 **Situação:** Vigente · **Onde está:** `src/lib/hooks.ts`, `src/lib/consultas.ts`
