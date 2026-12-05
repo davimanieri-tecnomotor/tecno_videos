@@ -97,6 +97,11 @@ export function espera(v: Video, agora = new Date()): { dias: number; atrasado: 
   return { dias, atrasado: limite !== undefined && dias > limite };
 }
 
+/** Link publicado: o campo novo, ou, em vídeo entregue pelo Flutter, o único item de `link`. */
+export function linkFinal(v: Pick<Video, "link_final" | "link" | "status">): string {
+  return v.link_final || (v.status === STATUS.editado ? (v.link[0] ?? "") : "");
+}
+
 /** "no Instagram", "no TikTok", "no Youtube". */
 function naRede(rede: string): string {
   return rede ? ` no ${rede}` : "";

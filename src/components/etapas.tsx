@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { clsx } from "clsx";
-import { CircleCheck, CircleHelp, CirclePlay, CircleX, Clock, Scissors, ThumbsUp, type LucideIcon } from "lucide-react";
-import { ETAPA, ETAPAS, chaveEtapa, type ChaveEtapa } from "@/lib/etapas";
+import { ChevronRight, CircleCheck, CircleHelp, CirclePlay, CircleX, Clock, ExternalLink, Scissors, ThumbsUp, type LucideIcon } from "lucide-react";
+import { ETAPA, ETAPAS, chaveEtapa, frase, linkFinal, type ChaveEtapa } from "@/lib/etapas";
 import type { Video } from "@/lib/tipos";
+import { classeLink } from "./ui/base";
 import { Tag, type TomTag } from "./ui/tag";
 
 /** Cada etapa tem ícone de formato próprio, cor e nome sempre visível. */
@@ -67,5 +69,58 @@ export function LegendaEtapas({ className }: { className?: string }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * Um vídeo numa lista: tema, etapa com número, a frase do que acontece agora e a trilha.
+ * A linha inteira abre o detalhe (link ou botão esticado sobre a linha); "Ver publicação"
+ * fica por cima, clicável à parte.
+ */
+export function ItemVideo({
+  video,
+  href,
+  aoAbrir,
+  perspectiva = "parceiro",
+  extra,
+}: {
+  video: Video;
+  href?: string;
+  aoAbrir?: () => void;
+  perspectiva?: "parceiro" | "equipe";
+  /** Linha a mais embaixo da frase (ex.: "Já reenviado em 03/12"). */
+  extra?: React.ReactNode;
+}) {
+  const publicado = chaveEtapa(video) === "publicado" ? linkFinal(video) : "";
+  const esticado = "text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-4";
+  const tema = video.tema || "Sem tema";
+  return (
+    <li className="relative border-b border-tm-surface-variant py-4 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+          <h3 className="text-base leading-snug font-medium text-tm-black">
+            {href ? (
+              <Link href={href} className={esticado}>
+                {tema}
+              </Link>
+            ) : (
+              <button type="button" onClick={aoAbrir} className={esticado}>
+                {tema}
+              </button>
+            )}
+          </h3>
+          <SeloEtapa video={video} numero />
+          <p className="text-sm leading-snug text-tm-text">{frase(video, perspectiva)}</p>
+          {extra && <p className="text-[13px] text-tm-text-secondary">{extra}</p>}
+        </div>
+        <ChevronRight aria-hidden className="mt-0.5 size-5 shrink-0 text-tm-neutral" />
+      </div>
+      <Trilha video={video} className="mt-3 mr-8" />
+      {publicado && (
+        <a href={publicado} target="_blank" rel="noreferrer" className={clsx(classeLink, "relative z-10 mt-3 py-1")}>
+          Ver publicação <ExternalLink aria-hidden />
+        </a>
+      )}
+    </li>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { Ticket as IconeTicket } from "lucide-react";
+import { CircleCheck, Clock, TriangleAlert, type LucideIcon } from "lucide-react";
 import { clsx } from "clsx";
 import { data } from "@/lib/formato";
 import type { ProdutoTicket, Ticket } from "@/lib/tipos";
-import { IconeSeveridade } from "./ui/aviso";
+import { Segmentos } from "./ui/base";
+import { Tag, type TomTag } from "./ui/tag";
 
 export type SituacaoCupom = "atingido" | "andamento" | "vencido";
 
@@ -15,35 +16,39 @@ export function situacaoCupom(t: Ticket, meta: number | undefined, agora = new D
   return "andamento";
 }
 
-const SELO: Record<SituacaoCupom, { tipo: "sucesso" | "info" | "alerta"; texto: string; fundo: string }> = {
-  atingido: { tipo: "sucesso", texto: "Meta atingida", fundo: "bg-tm-success-soft" },
-  andamento: { tipo: "info", texto: "Em andamento", fundo: "bg-tm-primary-soft" },
-  vencido: { tipo: "alerta", texto: "Validade vencida", fundo: "bg-tm-warning-soft" },
+const SELO: Record<SituacaoCupom, { tom: TomTag; icone: LucideIcon; texto: string }> = {
+  atingido: { tom: "verde", icone: CircleCheck, texto: "Meta atingida" },
+  andamento: { tom: "claro", icone: Clock, texto: "Em andamento" },
+  vencido: { tom: "alerta", icone: TriangleAlert, texto: "Validade vencida" },
 };
 
-/** Cartão de um cupom de indicação: código, "X de Y" e situação com ícone e texto. */
+/** Vencidos por último; a ordem do banco vale entre os demais. */
+export function ordenarCupons(tickets: Ticket[], metaPorIdCustom: Map<string, ProdutoTicket>): Ticket[] {
+  const vencido = (t: Ticket) => Number(situacaoCupom(t, metaPorIdCustom.get(t.id_produto_custom)?.qtd) === "vencido");
+  return [...tickets].sort((a, b) => vencido(a) - vencido(b));
+}
+
+/** Um cupom de indicação: código, situação, produto e validade, e as vendas em segmentos ("4 de 10"). */
 export function CartaoCupom({ ticket, produto, acoes }: { ticket: Ticket; produto?: ProdutoTicket; acoes?: React.ReactNode }) {
   const s = situacaoCupom(ticket, produto?.qtd);
   const selo = SELO[s];
+  const meta = produto?.qtd ?? 0;
   return (
-    <li className={clsx("flex flex-wrap items-center gap-3 rounded-lg border border-tm-surface-variant p-3", s === "vencido" && "opacity-80")}>
-      <IconeTicket aria-hidden className="size-5 text-tm-primary" />
-      {/* Largura mínima: no celular o contador e o selo descem para a linha de baixo em vez de espremer o código. */}
-      <div className="min-w-48 flex-1">
-        <p className="font-mono text-sm font-medium">{ticket.nome || "Sem código"}</p>
-        <p className="text-xs text-tm-text-secondary">
-          {produto ? produto.nome : "Produto removido do cadastro"} · válido até {data(ticket.dataFim)}
-        </p>
-      </div>
-      <p className="text-sm">
-        <span className="font-medium">{ticket.qtd}</span>
-        <span className="text-tm-text-secondary"> de {produto?.qtd ?? "?"} vendas</span>
-      </p>
-      <span className={clsx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium", selo.fundo)}>
-        <IconeSeveridade tipo={selo.tipo} className="size-3.5" />
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-tm-surface-variant py-4 last:border-b-0">
+      <span className="min-w-0 truncate font-cond text-xl leading-none font-bold tracking-[0.08em] text-tm-black uppercase">{ticket.nome || "Sem código"}</span>
+      <Tag tom={selo.tom} icone={selo.icone}>
         {selo.texto}
-      </span>
-      {acoes}
+      </Tag>
+      <p className="col-span-2 -mt-0.5 text-[13px] text-tm-text-secondary">
+        {produto ? produto.nome : "Produto removido do cadastro"} · válido até {data(ticket.dataFim)}
+      </p>
+      <div className={clsx("col-span-2 flex items-center gap-3", s === "vencido" && "opacity-70")}>
+        {meta > 0 && <Segmentos mini total={meta} cheios={ticket.qtd} rotulo={`${ticket.qtd} de ${meta} vendas`} className="max-w-sm flex-1" />}
+        <span className="font-cond text-[15px] leading-none font-bold whitespace-nowrap text-tm-black tabular-nums">
+          {ticket.qtd} <span className="font-medium text-tm-text-secondary">{meta > 0 ? `de ${meta} vendas` : ticket.qtd === 1 ? "venda" : "vendas"}</span>
+        </span>
+        {acoes && <div className="ml-auto">{acoes}</div>}
+      </div>
     </li>
   );
 }

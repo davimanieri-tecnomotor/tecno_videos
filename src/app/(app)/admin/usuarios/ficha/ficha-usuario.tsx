@@ -410,7 +410,7 @@ export function FichaUsuario() {
       {aba === "dados" && <AbaDados key={u.id} u={u} />}
       {aba === "videos" && <AbaVideos u={u} />}
       {aba === "relatorio" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
           <BlocoProdutos usuario={u} editavel />
           <BlocoRedes usuario={u} editavel />
           <BlocoReceitas usuario={u} editavel />

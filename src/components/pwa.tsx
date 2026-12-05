@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { Download, Share, Smartphone, SquarePlus } from "lucide-react";
+import { Download, Share, SquarePlus } from "lucide-react";
 import { comBase } from "@/lib/caminho";
-import { Botao, Cartao, TituloCartao } from "./ui/base";
+import { Botao, Secao } from "./ui/base";
 
 /** Pedido de instalação do Chrome, Edge e Samsung Internet (Android e desktop). O Safari não tem. */
 interface PedidoInstalacao extends Event {
@@ -79,25 +79,24 @@ export function ConviteInstalar({ className }: { className?: string }) {
   }
 
   return (
-    <Cartao className={className}>
-      <TituloCartao icone={<Smartphone aria-hidden className="size-5 text-tm-primary" />}>Instale o app</TituloCartao>
-      <p className="text-sm text-tm-text-secondary">Abra o Tecnomotor Vídeos direto da tela inicial, em tela cheia, sem procurar o site.</p>
+    <Secao titulo="Instalar o app" className={className}>
+      <p className="mt-3 text-[15px] leading-snug text-tm-text">Abra o Tecnomotor Vídeos direto da tela inicial, em tela cheia, sem procurar o site.</p>
       {situacao === "pedido" ? (
-        <Botao className="mt-4" icone={<Download className="size-4" />} onClick={instalar}>
+        <Botao className="mt-4" icone={<Download />} onClick={instalar}>
           Instalar o app
         </Botao>
       ) : (
-        <ol className="mt-3 flex flex-col gap-2 text-sm">
-          <li className="flex items-center gap-2">
-            <span className="text-tm-text-secondary">1.</span> No Safari, toque em Compartilhar
-            <Share aria-label="(ícone de compartilhar)" className="size-4 text-tm-primary" />
+        <ol className="mt-3 flex flex-col text-[15px] text-tm-text">
+          <li className="flex items-center gap-2.5 border-b border-tm-surface-variant py-2.5">
+            <span className="font-cond font-bold text-tm-text-secondary">1</span> No Safari, toque em Compartilhar
+            <Share aria-label="(ícone de compartilhar)" className="size-[18px] text-tm-primary" />
           </li>
-          <li className="flex items-center gap-2">
-            <span className="text-tm-text-secondary">2.</span> Toque em <strong className="font-medium">Adicionar à Tela de Início</strong>
-            <SquarePlus aria-hidden className="size-4 text-tm-primary" />
+          <li className="flex items-center gap-2.5 py-2.5">
+            <span className="font-cond font-bold text-tm-text-secondary">2</span> Toque em <strong className="font-medium">Adicionar à Tela de Início</strong>
+            <SquarePlus aria-hidden className="size-[18px] text-tm-primary" />
           </li>
         </ol>
       )}
-    </Cartao>
+    </Secao>
   );
 }

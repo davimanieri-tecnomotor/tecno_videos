@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, ClipboardList, Gift, Pencil, Plus, Receipt, Save, Ticket as IconeTicket, Trash2 } from "lucide-react";
+import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { apagar, atualizarQtdTicket, criarDever, criarReceita, criarTicket, definirProdutos, lancarRede } from "@/lib/acoes";
 import {
   useDeveresDoUsuario,
@@ -13,11 +13,16 @@ import {
 } from "@/lib/consultas";
 import { data, numero, reais } from "@/lib/formato";
 import { REDES, type Usuario } from "@/lib/tipos";
-import { CartaoCupom, situacaoCupom } from "./cupons";
+import { CartaoCupom, ordenarCupons } from "./cupons";
 import { Aviso } from "./ui/aviso";
-import { Botao, Campo, Carregando, Cartao, Entrada, Selecao, TituloCartao, Vazio } from "./ui/base";
+import { Botao, BotaoIcone, Campo, Carregando, Entrada, Linha, Linhas, Secao, Selecao, Total, Vazio } from "./ui/base";
 import { Dialogo, useConfirmar } from "./ui/dialogo";
 import { useToast } from "./ui/toast";
+
+/**
+ * Blocos do relatório do parceiro. O admin vê e edita na ficha (`editavel`); o parceiro vê os
+ * mesmos dados em Benefícios, com títulos do ponto de vista dele ("Produtos recebidos").
+ */
 
 /** Número digitado em português ("1.234,56") ou com ponto decimal ("10.5"). NaN quando vazio ou inválido. */
 export function lerNumero(v: string): number {
@@ -71,48 +76,35 @@ export function BlocoProdutos({ usuario, editavel }: { usuario: Usuario; editave
   }
 
   return (
-    <Cartao>
-      <TituloCartao
-        icone={<Gift aria-hidden className="size-5 text-tm-primary" />}
-        acao={
-          editavel && (
-            <Botao tamanho="p" variante="secundario" icone={<Pencil className="size-4" />} onClick={abrir} disabled={produtos.carregando}>
-              Editar
-            </Botao>
-          )
-        }
-      >
-        Benefícios em produtos
-      </TituloCartao>
+    <Secao
+      titulo={editavel ? "Produtos do parceiro" : "Produtos recebidos"}
+      acao={
+        editavel && (
+          <Botao tamanho="p" variante="secundario" icone={<Pencil />} onClick={abrir} disabled={produtos.carregando}>
+            Editar
+          </Botao>
+        )
+      }
+    >
       {produtos.carregando ? (
         <Carregando />
       ) : meus.length === 0 ? (
         <Vazio titulo="Nenhum produto vinculado" />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray text-sm">
-          {meus.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <p className="font-medium">{p.nome}</p>
-                <p className="text-xs text-tm-text-secondary">
-                  Cód. {p.codigo || "—"}
-                  {p.estoque ? ` · estoque ${p.estoque}` : ""}
-                </p>
-              </div>
-              <span className="shrink-0">{reais(p.valor)}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Linhas>
+            {meus.map((p) => (
+              <Linha key={p.id} titulo={p.nome} detalhe={`Cód. ${p.codigo || "—"}${p.estoque && editavel ? ` · estoque ${p.estoque}` : ""}`} valor={reais(p.valor)} />
+            ))}
+          </Linhas>
+          <Total rotulo={editavel ? "Total investido" : "Total"} valor={reais(total)} />
+        </>
       )}
       {removidos > 0 && (
         <Aviso tipo="alerta" titulo={`${removidos} produto(s) vinculado(s) não existem mais no cadastro`} className="mt-3">
           {editavel ? "Salve a lista em Editar para limpar o vínculo." : "Eles não entram no total."}
         </Aviso>
       )}
-      <p className="mt-3 flex justify-between border-t border-tm-surface-variant pt-3 text-sm font-medium">
-        <span>Total investido</span>
-        <span>{reais(total)}</span>
-      </p>
 
       <Dialogo
         aberto={editando}
@@ -124,34 +116,34 @@ export function BlocoProdutos({ usuario, editavel }: { usuario: Usuario; editave
             <Botao variante="secundario" onClick={() => setEditando(false)} disabled={ocupado}>
               Cancelar
             </Botao>
-            <Botao onClick={salvar} carregando={ocupado} icone={<Save className="size-4" />}>
+            <Botao onClick={salvar} carregando={ocupado} icone={<Save />}>
               Salvar
             </Botao>
           </>
         }
       >
         {produtos.dados.length === 0 ? (
-          <Vazio titulo="Nenhum produto cadastrado">Cadastre em Administração › Cadastros.</Vazio>
+          <Vazio titulo="Nenhum produto cadastrado">Cadastre em Cadastros › Produtos.</Vazio>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col">
             {produtos.dados.map((p) => (
-              <li key={p.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-tm-background-gray">
+              <li key={p.id} className="border-b border-tm-surface-variant last:border-b-0">
+                <label className="flex cursor-pointer items-center gap-3 py-3">
                   <input
                     type="checkbox"
-                    className="size-4 accent-tm-primary"
+                    className="size-[18px] accent-tm-primary"
                     checked={marcados.includes(p.id)}
                     onChange={(e) => setMarcados((m) => (e.target.checked ? [...m, p.id] : m.filter((x) => x !== p.id)))}
                   />
-                  <span className="flex-1 text-sm">{p.nome}</span>
-                  <span className="text-sm text-tm-text-secondary">{reais(p.valor)}</span>
+                  <span className="flex-1 text-[15px] text-tm-black">{p.nome}</span>
+                  <span className="font-cond text-[15px] font-bold text-tm-text-secondary tabular-nums">{reais(p.valor)}</span>
                 </label>
               </li>
             ))}
           </ul>
         )}
       </Dialogo>
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -171,7 +163,7 @@ export function BlocoReceitas({ usuario, editavel }: { usuario: Usuario; editave
     const preco = lerNumero(valor);
     if (!descricao.trim() || !Number.isFinite(preco)) return;
     const dataLanc = quando ? new Date(`${quando}T12:00:00`) : new Date();
-    if (await rodar(() => criarReceita(usuario.ref, descricao, preco, dataLanc), "Receita lançada.")) {
+    if (await rodar(() => criarReceita(usuario.ref, descricao, preco, dataLanc), "Valor lançado.")) {
       setDescricao("");
       setValor("");
       setQuando("");
@@ -179,53 +171,51 @@ export function BlocoReceitas({ usuario, editavel }: { usuario: Usuario; editave
   }
 
   return (
-    <Cartao>
-      <TituloCartao icone={<Receipt aria-hidden className="size-5 text-tm-primary" />}>Receita do parceiro</TituloCartao>
+    <Secao titulo={editavel ? "Valores recebidos pelo parceiro" : "Valores recebidos"}>
       {receitas.carregando ? (
         <Carregando />
       ) : receitas.dados.length === 0 ? (
-        <Vazio titulo="Nenhuma receita lançada" />
+        <Vazio titulo="Nenhum valor lançado" />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray text-sm">
-          {receitas.dados.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <p className="font-medium">{r.descricao || "Sem descrição"}</p>
-                <p className="text-xs text-tm-text-secondary">{data(r.data)}</p>
-              </div>
-              <span className="shrink-0">{reais(r.preco)}</span>
-              {editavel && (
-                <button
-                  type="button"
-                  aria-label={`Excluir receita ${r.descricao}`}
-                  className="rounded p-1 text-tm-red hover:bg-tm-red-soft"
-                  onClick={async () => {
-                    if (await confirmar({ titulo: "Excluir receita", texto: `Excluir "${r.descricao}" (${reais(r.preco)})?`, botao: "Excluir", perigo: true }))
-                      await rodar(() => apagar(r.ref), "Receita excluída.");
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          <Linhas>
+            {receitas.dados.map((r) => (
+              <Linha
+                key={r.id}
+                titulo={r.descricao || "Sem descrição"}
+                detalhe={data(r.data)}
+                valor={reais(r.preco)}
+                acao={
+                  editavel && (
+                    <BotaoIcone
+                      rotulo={`Excluir ${r.descricao}`}
+                      perigo
+                      onClick={async () => {
+                        if (await confirmar({ titulo: "Excluir valor", texto: `Excluir "${r.descricao}" (${reais(r.preco)})?`, botao: "Excluir", perigo: true }))
+                          await rodar(() => apagar(r.ref), "Valor excluído.");
+                      }}
+                    >
+                      <Trash2 />
+                    </BotaoIcone>
+                  )
+                }
+              />
+            ))}
+          </Linhas>
+          <Total valor={reais(total)} />
+        </>
       )}
-      <p className="mt-3 flex justify-between border-t border-tm-surface-variant pt-3 text-sm font-medium">
-        <span>Total</span>
-        <span>{reais(total)}</span>
-      </p>
       {editavel && (
-        <form onSubmit={adicionar} className="mt-4 grid gap-2 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+        <form onSubmit={adicionar} className="mt-5 grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
           <Campo rotulo="Descrição">{(id) => <Entrada id={id} value={descricao} onChange={(e) => setDescricao(e.target.value)} />}</Campo>
           <Campo rotulo="Valor (R$)">{(id) => <Entrada id={id} inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0,00" />}</Campo>
           <Campo rotulo="Data">{(id) => <Entrada id={id} type="date" value={quando} onChange={(e) => setQuando(e.target.value)} />}</Campo>
-          <Botao type="submit" carregando={ocupado} disabled={!descricao.trim() || !Number.isFinite(lerNumero(valor))} icone={<Plus className="size-4" />}>
+          <Botao type="submit" carregando={ocupado} disabled={!descricao.trim() || !Number.isFinite(lerNumero(valor))} icone={<Plus />}>
             Lançar
           </Botao>
         </form>
       )}
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -240,49 +230,50 @@ export function BlocoDeveres({ usuario, editavel }: { usuario: Usuario; editavel
   async function adicionar(e: React.FormEvent) {
     e.preventDefault();
     if (!descricao.trim()) return;
-    if (await rodar(() => criarDever(usuario.ref, descricao), "Dever adicionado.")) setDescricao("");
+    if (await rodar(() => criarDever(usuario.ref, descricao), "Compromisso adicionado.")) setDescricao("");
   }
 
   return (
-    <Cartao>
-      <TituloCartao icone={<ClipboardList aria-hidden className="size-5 text-tm-primary" />}>Deveres do parceiro</TituloCartao>
+    <Secao titulo={editavel ? "Compromissos do parceiro" : "Seus compromissos"}>
       {deveres.carregando ? (
         <Carregando />
       ) : deveres.dados.length === 0 ? (
-        <Vazio titulo="Nenhum dever registrado" />
+        <Vazio titulo="Nenhum compromisso registrado" />
       ) : (
-        <ul className="flex flex-col divide-y divide-tm-background-gray text-sm">
+        <Linhas>
           {deveres.dados.map((d) => (
-            <li key={d.id} className="flex items-start justify-between gap-3 py-2">
-              <p className="flex-1 whitespace-pre-line">{d.descricao}</p>
-              {editavel && (
-                <button
-                  type="button"
-                  aria-label="Excluir dever"
-                  className="rounded p-1 text-tm-red hover:bg-tm-red-soft"
-                  onClick={async () => {
-                    if (await confirmar({ titulo: "Excluir dever", texto: `Excluir "${d.descricao}"?`, botao: "Excluir", perigo: true }))
-                      await rodar(() => apagar(d.ref), "Dever excluído.");
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              )}
-            </li>
+            <Linha
+              key={d.id}
+              titulo={d.descricao}
+              acao={
+                editavel && (
+                  <BotaoIcone
+                    rotulo="Excluir compromisso"
+                    perigo
+                    onClick={async () => {
+                      if (await confirmar({ titulo: "Excluir compromisso", texto: `Excluir "${d.descricao}"?`, botao: "Excluir", perigo: true }))
+                        await rodar(() => apagar(d.ref), "Compromisso excluído.");
+                    }}
+                  >
+                    <Trash2 />
+                  </BotaoIcone>
+                )
+              }
+            />
           ))}
-        </ul>
+        </Linhas>
       )}
       {editavel && (
-        <form onSubmit={adicionar} className="mt-4 flex items-end gap-2">
+        <form onSubmit={adicionar} className="mt-5 flex items-end gap-3">
           <div className="flex-1">
-            <Campo rotulo="Novo dever">{(id) => <Entrada id={id} value={descricao} onChange={(e) => setDescricao(e.target.value)} />}</Campo>
+            <Campo rotulo="Novo compromisso">{(id) => <Entrada id={id} value={descricao} onChange={(e) => setDescricao(e.target.value)} />}</Campo>
           </div>
-          <Botao type="submit" carregando={ocupado} disabled={!descricao.trim()} icone={<Plus className="size-4" />}>
+          <Botao type="submit" carregando={ocupado} disabled={!descricao.trim()} icone={<Plus />}>
             Adicionar
           </Botao>
         </form>
       )}
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -315,37 +306,33 @@ export function BlocoRedes({ usuario, editavel }: { usuario: Usuario; editavel?:
   };
 
   return (
-    <Cartao>
-      <TituloCartao
-        icone={<BarChart3 aria-hidden className="size-5 text-tm-primary" />}
-        acao={
-          editavel && (
-            <Botao tamanho="p" variante="secundario" icone={<Plus className="size-4" />} onClick={() => setLancando(true)}>
-              Lançar medição
-            </Botao>
-          )
-        }
-      >
-        Redes sociais
-      </TituloCartao>
+    <Secao
+      titulo="Redes sociais"
+      acao={
+        editavel && (
+          <Botao tamanho="p" variante="secundario" icone={<Plus />} onClick={() => setLancando(true)}>
+            Lançar medição
+          </Botao>
+        )
+      }
+    >
       {redes.carregando ? (
         <Carregando />
       ) : redes.dados.length === 0 ? (
         <Vazio titulo="Nenhuma medição lançada" />
       ) : (
-        <div className="flex flex-col gap-4">
+        <ul className="flex flex-col">
           {redes.dados.map((r) => {
             const primeiro = r.historico[0];
             const ultimo = r.historico[r.historico.length - 1];
             return (
-              <div key={r.id} className="rounded-lg border border-tm-surface-variant p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="font-medium">{r.nome}</p>
+              <li key={r.id} className="border-b border-tm-surface-variant py-4 last:border-b-0">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-base font-medium text-tm-black">{r.nome}</p>
                   {editavel && (
-                    <button
-                      type="button"
-                      aria-label={`Excluir histórico de ${r.nome}`}
-                      className="rounded p-1 text-tm-red hover:bg-tm-red-soft"
+                    <BotaoIcone
+                      rotulo={`Excluir histórico de ${r.nome}`}
+                      perigo
                       onClick={async () => {
                         if (
                           await confirmar({
@@ -358,23 +345,24 @@ export function BlocoRedes({ usuario, editavel }: { usuario: Usuario; editavel?:
                           await rodar(() => apagar(r.ref), "Histórico excluído.");
                       }}
                     >
-                      <Trash2 className="size-4" />
-                    </button>
+                      <Trash2 />
+                    </BotaoIcone>
                   )}
                 </div>
                 {primeiro && ultimo ? (
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <dl className="mt-2 grid grid-cols-2 gap-4">
                     <div>
-                      <dt className="text-xs text-tm-text-secondary">Inscritos</dt>
-                      <dd className="font-medium">
-                        {numero(ultimo.inscritos)} <span className="text-xs text-tm-text-secondary">({variacao(primeiro.inscritos, ultimo.inscritos)} desde {data(primeiro.data)})</span>
+                      <dt className="rotulo text-tm-text-secondary">Inscritos</dt>
+                      <dd className="mt-1.5 font-cond text-2xl leading-none font-bold text-tm-black tabular-nums">{numero(ultimo.inscritos)}</dd>
+                      <dd className="mt-1 text-[13px] text-tm-text-secondary">
+                        {variacao(primeiro.inscritos, ultimo.inscritos)} desde {data(primeiro.data)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-tm-text-secondary">Visualizações</dt>
-                      <dd className="font-medium">
-                        {numero(ultimo.visualizacao)}{" "}
-                        <span className="text-xs text-tm-text-secondary">({variacao(primeiro.visualizacao, ultimo.visualizacao)})</span>
+                      <dt className="rotulo text-tm-text-secondary">Visualizações</dt>
+                      <dd className="mt-1.5 font-cond text-2xl leading-none font-bold text-tm-black tabular-nums">{numero(ultimo.visualizacao)}</dd>
+                      <dd className="mt-1 text-[13px] text-tm-text-secondary">
+                        {variacao(primeiro.visualizacao, ultimo.visualizacao)} desde {data(primeiro.data)}
                       </dd>
                     </div>
                   </dl>
@@ -382,32 +370,34 @@ export function BlocoRedes({ usuario, editavel }: { usuario: Usuario; editavel?:
                   <p className="text-sm text-tm-text-secondary">Sem medições.</p>
                 )}
                 {r.historico.length > 1 && (
-                  <details className="mt-2 text-xs">
-                    <summary className="cursor-pointer text-tm-text-secondary">Histórico ({r.historico.length})</summary>
+                  <details className="mt-3 text-[13px]">
+                    <summary className="cursor-pointer font-cond font-semibold tracking-[0.05em] text-tm-primary uppercase">
+                      Ver as {r.historico.length} medições
+                    </summary>
                     <table className="mt-2 w-full text-left">
                       <thead>
-                        <tr className="border-b border-tm-surface-variant">
-                          <th className="py-1 font-medium">Data</th>
-                          <th className="py-1 text-right font-medium">Inscritos</th>
-                          <th className="py-1 text-right font-medium">Visualizações</th>
+                        <tr className="border-b-2 border-tm-black">
+                          <th className="rotulo py-2 text-tm-text-secondary">Data</th>
+                          <th className="rotulo py-2 text-right text-tm-text-secondary">Inscritos</th>
+                          <th className="rotulo py-2 text-right text-tm-text-secondary">Visualizações</th>
                         </tr>
                       </thead>
                       <tbody>
                         {r.historico.map((h, i) => (
-                          <tr key={i} className="border-b border-tm-background-gray">
-                            <td className="py-1">{data(h.data)}</td>
-                            <td className="py-1 text-right">{numero(h.inscritos)}</td>
-                            <td className="py-1 text-right">{numero(h.visualizacao)}</td>
+                          <tr key={i} className="border-b border-tm-surface-variant">
+                            <td className="py-1.5 text-tm-text">{data(h.data)}</td>
+                            <td className="py-1.5 text-right font-cond font-bold text-tm-black tabular-nums">{numero(h.inscritos)}</td>
+                            <td className="py-1.5 text-right font-cond font-bold text-tm-black tabular-nums">{numero(h.visualizacao)}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </details>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       <Dialogo
@@ -438,10 +428,10 @@ export function BlocoRedes({ usuario, editavel }: { usuario: Usuario; editavel?:
           </Campo>
           <Campo rotulo="Inscritos">{(id) => <Entrada id={id} inputMode="numeric" value={inscritos} onChange={(e) => setInscritos(e.target.value)} />}</Campo>
           <Campo rotulo="Visualizações">{(id) => <Entrada id={id} inputMode="numeric" value={visualizacoes} onChange={(e) => setVisualizacoes(e.target.value)} />}</Campo>
-          <p className="text-xs text-tm-text-secondary">A medição entra com a data de hoje.</p>
+          <p className="text-[13px] text-tm-text-secondary">A medição entra com a data de hoje.</p>
         </div>
       </Dialogo>
-    </Cartao>
+    </Secao>
   );
 }
 
@@ -461,11 +451,7 @@ export function BlocoCupons({ usuario, editavel }: { usuario: Usuario; editavel?
 
   const porIdCustom = new Map(produtos.dados.map((p) => [p.id_custom, p]));
   const produto = produtos.dados.find((p) => p.id === produtoId);
-  const ordenados = [...tickets.dados].sort(
-    (a, b) =>
-      Number(situacaoCupom(a, porIdCustom.get(a.id_produto_custom)?.qtd) === "vencido") -
-      Number(situacaoCupom(b, porIdCustom.get(b.id_produto_custom)?.qtd) === "vencido"),
-  );
+  const ordenados = ordenarCupons(tickets.dados, porIdCustom);
 
   async function criar() {
     const m = lerNumero(meses);
@@ -479,25 +465,23 @@ export function BlocoCupons({ usuario, editavel }: { usuario: Usuario; editavel?
   }
 
   return (
-    <Cartao>
-      <TituloCartao
-        icone={<IconeTicket aria-hidden className="size-5 text-tm-primary" />}
-        acao={
-          editavel && (
-            <Botao tamanho="p" variante="secundario" icone={<Plus className="size-4" />} onClick={() => setNovo(true)}>
-              Novo cupom
-            </Botao>
-          )
-        }
-      >
-        Cupons de indicação
-      </TituloCartao>
+    <Secao
+      titulo="Cupons de indicação"
+      conta={tickets.carregando || tickets.dados.length === 0 ? undefined : tickets.dados.length}
+      acao={
+        editavel && (
+          <Botao tamanho="p" variante="secundario" icone={<Plus />} onClick={() => setNovo(true)}>
+            Novo cupom
+          </Botao>
+        )
+      }
+    >
       {tickets.carregando ? (
         <Carregando />
       ) : tickets.dados.length === 0 ? (
         <Vazio titulo="Nenhum cupom" />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {ordenados.map((t) => (
             <CartaoCupom
               key={t.id}
@@ -505,7 +489,7 @@ export function BlocoCupons({ usuario, editavel }: { usuario: Usuario; editavel?
               produto={porIdCustom.get(t.id_produto_custom)}
               acoes={
                 editavel && (
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center">
                     {editandoQtd?.id === t.id ? (
                       <form
                         className="flex items-center gap-1"
@@ -527,26 +511,20 @@ export function BlocoCupons({ usuario, editavel }: { usuario: Usuario; editavel?
                         </Botao>
                       </form>
                     ) : (
-                      <button
-                        type="button"
-                        aria-label={`Editar quantidade do cupom ${t.nome}`}
-                        className="rounded p-1 text-tm-primary hover:bg-tm-primary-soft"
-                        onClick={() => setEditandoQtd({ id: t.id, valor: String(t.qtd) })}
-                      >
-                        <Pencil className="size-4" />
-                      </button>
+                      <BotaoIcone rotulo={`Editar vendas do cupom ${t.nome}`} onClick={() => setEditandoQtd({ id: t.id, valor: String(t.qtd) })}>
+                        <Pencil />
+                      </BotaoIcone>
                     )}
-                    <button
-                      type="button"
-                      aria-label={`Excluir cupom ${t.nome}`}
-                      className="rounded p-1 text-tm-red hover:bg-tm-red-soft"
+                    <BotaoIcone
+                      rotulo={`Excluir cupom ${t.nome}`}
+                      perigo
                       onClick={async () => {
                         if (await confirmar({ titulo: "Excluir cupom", texto: `Excluir o cupom ${t.nome}?`, botao: "Excluir", perigo: true }))
                           await rodar(() => apagar(t.ref), "Cupom excluído.");
                       }}
                     >
-                      <Trash2 className="size-4" />
-                    </button>
+                      <Trash2 />
+                    </BotaoIcone>
                   </div>
                 )
               }
@@ -593,9 +571,9 @@ export function BlocoCupons({ usuario, editavel }: { usuario: Usuario; editavel?
             </Campo>
             <Campo rotulo="Vendas já feitas">{(id) => <Entrada id={id} inputMode="numeric" value={qtd} onChange={(e) => setQtd(e.target.value)} />}</Campo>
           </div>
-          {produtos.dados.length === 0 && <Aviso tipo="info" titulo="Cadastre antes um produto de cupom em Administração › Cadastros." />}
+          {produtos.dados.length === 0 && <Aviso tipo="info" titulo="Cadastre antes um produto de cupom em Cadastros." />}
         </div>
       </Dialogo>
-    </Cartao>
+    </Secao>
   );
 }

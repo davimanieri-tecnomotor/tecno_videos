@@ -99,7 +99,7 @@ src/
     login/                 login e "esqueci minha senha"
     (app)/                 área logada (porta de entrada em components/area-logada.tsx)
       conta/               perfil, senha, termo
-      parceiro/            início, enviar, meus vídeos, contrato e benefícios
+      parceiro/            início, enviar, vídeos, benefícios (contrato/ redireciona para benefícios)
       admin/               painel, vídeos, usuários (+ ficha ?id=), cadastros
       gestor/              quadro de edição, categorias
   components/              telas compartilhadas e ui/ (botões, campos, diálogo, toast, aviso)
@@ -178,7 +178,7 @@ Respostas padrão para as perguntas em aberto do mapa (§14.3) e para o que o ap
 | "Lançado" | Vídeo `editado` com data programada já passada | `components/selo-status.tsx` |
 | Cupons | "Meta atingida" quando as vendas chegam à meta do produto, mesmo depois da validade; "Validade vencida" só para quem não chegou. Bater a meta não dispara nada | `components/cupons.tsx` |
 | Autocadastro | Não existe. Só o admin cria contas, com convite por e-mail para definir a senha. O WhatsApp de aviso não leva senha (corrige B-S3) | `admin/usuarios/novo-usuario.tsx` |
-| Contrato | O parceiro vê o próprio PDF em "Contrato e benefícios" | `parceiro/contrato` |
+| Contrato | O parceiro vê o próprio PDF em "Benefícios" | `parceiro/beneficios` |
 | Arquivos do admin | Vão para a pasta do **dono** (`users/{uidDono}/uploads`, `perfil`, `contrato`), não para a de quem subiu (corrige B-S6) | `lib/acoes.ts` |
 | Conta Teste | QA com as três áreas; nas regras conta como admin, gestor e parceiro | `lib/papeis.ts`, regras |
 | Termo de imagem | Obrigatório para quem tem área de parceiro (Usuário, Teste). Versionado em `termos_versao`; aceite antigo sem versão vale como versão 1 | `lib/papeis.ts` (`VERSAO_TERMO`) |

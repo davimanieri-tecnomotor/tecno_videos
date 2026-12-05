@@ -51,14 +51,14 @@ export function SubirFoto({ uidDono, url, nome, aoSubir }: { uidDono: string; ur
         disabled={progresso !== null}
       >
         <Avatar url={url} nome={nome} tamanho={72} />
-        <span className="absolute right-0 bottom-0 rounded-full bg-tm-primary p-1.5 text-white shadow group-hover:bg-tm-navy">
+        <span className="absolute right-0 bottom-0 rounded-full bg-tm-primary p-1.5 text-white ring-2 ring-white group-hover:bg-tm-navy">
           <Camera aria-hidden className="size-3.5" />
         </span>
       </button>
-      <div className="text-sm">
-        <p className="font-medium">Foto</p>
-        <p className="text-tm-text-secondary">
-          {progresso !== null ? `Enviando… ${Math.round(progresso * 100)}%` : "Clique na foto para trocar. Salve para aplicar."}
+      <div>
+        <p className="font-cond text-[13px] leading-none font-semibold tracking-[0.06em] text-tm-black uppercase">Foto</p>
+        <p className="mt-1.5 text-[13px] text-tm-text-secondary">
+          {progresso !== null ? `Enviando… ${Math.round(progresso * 100)}%` : "Toque na foto para trocar. Depois, salve."}
         </p>
       </div>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => escolher(e.target.files?.[0])} />

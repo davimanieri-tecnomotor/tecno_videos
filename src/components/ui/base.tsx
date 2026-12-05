@@ -96,6 +96,7 @@ export function Secao({
   children,
   className,
   id,
+  nivel = 2,
 }: {
   titulo: string;
   conta?: React.ReactNode;
@@ -103,17 +104,91 @@ export function Secao({
   children?: React.ReactNode;
   className?: string;
   id?: string;
+  /** 3 dentro de diálogos, onde o h2 é o título do diálogo. */
+  nivel?: 2 | 3;
 }) {
+  const H = nivel === 3 ? "h3" : "h2";
   return (
-    <section id={id} className={className} aria-label={titulo}>
+    <section id={id} className={clsx("scroll-mt-6", className)} aria-label={titulo}>
       <div className="mb-1 flex items-center gap-3">
-        <h2 className="font-cond text-sm leading-none font-bold tracking-[0.08em] whitespace-nowrap text-tm-black uppercase">{titulo}</h2>
+        <H className="font-cond text-sm leading-none font-bold tracking-[0.08em] whitespace-nowrap text-tm-black uppercase">{titulo}</H>
         <span aria-hidden className="h-px flex-1 bg-tm-surface-variant" />
         {conta !== undefined && <span className="font-cond text-sm leading-none font-bold text-tm-text-secondary">{conta}</span>}
         {acao}
       </div>
       {children}
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- linhas de lista
+
+/** Lista de linhas com divisória (produtos, valores, compromissos, cadastros). */
+export function Linhas({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <ul className={clsx("flex flex-col", className)}>{children}</ul>;
+}
+
+/**
+ * Uma linha: título e detalhe à esquerda; valor e/ou ação à direita. Sem cartão, só a divisória.
+ * O valor sai em número condensado (dinheiro, quantidade).
+ */
+export function Linha({
+  titulo,
+  detalhe,
+  valor,
+  acao,
+  className,
+}: {
+  titulo: React.ReactNode;
+  detalhe?: React.ReactNode;
+  valor?: React.ReactNode;
+  acao?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <li className={clsx("flex items-center justify-between gap-3 border-b border-tm-surface-variant py-3.5 last:border-b-0", className)}>
+      <div className="min-w-0 flex-1">
+        <p className="text-base leading-snug font-medium whitespace-pre-line text-tm-black">{titulo}</p>
+        {detalhe && <p className="mt-0.5 text-[13px] text-tm-text-secondary">{detalhe}</p>}
+      </div>
+      {valor !== undefined && <span className="shrink-0 font-cond text-[17px] leading-none font-bold whitespace-nowrap text-tm-black tabular-nums">{valor}</span>}
+      {acao}
+    </li>
+  );
+}
+
+/** Total embaixo de uma lista de valores, com a régua preta em cima. */
+export function Total({ rotulo = "Total", valor }: { rotulo?: string; valor: React.ReactNode }) {
+  return (
+    <p className="flex items-center justify-between border-t-2 border-tm-black pt-3">
+      <span className="font-cond text-[13px] leading-none font-bold tracking-[0.08em] text-tm-black uppercase">{rotulo}</span>
+      <span className="font-cond text-[17px] leading-none font-bold text-tm-black tabular-nums">{valor}</span>
+    </p>
+  );
+}
+
+/** Botão só com ícone (excluir, editar), com área de toque de 40 px. */
+export function BotaoIcone({
+  rotulo,
+  perigo,
+  className,
+  children,
+  ...resto
+}: { rotulo: string; perigo?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-label={rotulo}
+      title={rotulo}
+      className={clsx(
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-p disabled:opacity-40 [&_svg]:size-[18px]",
+        perigo ? "text-tm-red hover:bg-tm-background-gray" : "text-tm-text-secondary hover:bg-tm-background-gray hover:text-tm-black",
+        className,
+      )}
+      {...resto}
+    >
+      {children}
+    </button>
   );
 }
 

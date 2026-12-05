@@ -20,7 +20,7 @@ const ABAS: Aba[] = [
   { href: "/parceiro", rotulo: "Início", icone: House },
   { href: "/parceiro/historico", rotulo: "Vídeos", icone: Film },
   { href: "/parceiro/enviar", rotulo: "Enviar", icone: Upload, destaque: true },
-  { href: "/parceiro/contrato", rotulo: "Benefícios", icone: Gift },
+  { href: "/parceiro/beneficios", rotulo: "Benefícios", icone: Gift },
   { href: "/conta", rotulo: "Conta", icone: CircleUserRound },
 ];
 

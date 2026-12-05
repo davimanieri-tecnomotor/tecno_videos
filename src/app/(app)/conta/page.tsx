@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, LogOut, Save } from "lucide-react";
+import { CircleCheck, KeyRound, LogOut, Save, TriangleAlert } from "lucide-react";
 import { useSessao, useUsuario } from "@/components/auth-provider";
 import { SubirFoto } from "@/components/subir-foto";
-import { Aviso } from "@/components/ui/aviso";
-import { Botao, CabecalhoPagina, Campo, Cartao, Entrada, TituloCartao } from "@/components/ui/base";
+import { Botao, Campo, Entrada, Linha, Linhas, Secao, TituloPagina } from "@/components/ui/base";
+import { Tag } from "@/components/ui/tag";
 import { Dialogo, useConfirmar } from "@/components/ui/dialogo";
 import { useToast } from "@/components/ui/toast";
 import { enviarRedefinicaoSenha, salvarMeuPerfil } from "@/lib/acoes";
-import { data, nomeExibicao } from "@/lib/formato";
-import { exigeTermo, papel, TEXTO_TERMO } from "@/lib/papeis";
+import { data } from "@/lib/formato";
+import { exigeTermo, TEXTO_TERMO } from "@/lib/papeis";
 import { ConviteInstalar } from "@/components/pwa";
 
 /** F20: o parceiro edita o próprio perfil de verdade (no Flutter o Salvar só escrevia no console). */
@@ -61,12 +61,11 @@ export default function MinhaConta() {
   }
 
   return (
-    <>
-      <CabecalhoPagina titulo="Minha conta" subtitulo={`${nomeExibicao(u)} · ${papel(u)}`} />
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Cartao>
-          <TituloCartao>Dados pessoais</TituloCartao>
-          <form onSubmit={salvar} className="flex flex-col gap-4">
+    <div className="max-w-xl">
+      <TituloPagina titulo="Conta" />
+      <div className="flex flex-col gap-[30px]">
+        <Secao titulo="Dados pessoais">
+          <form onSubmit={salvar} className="mt-4 flex flex-col gap-5">
             <SubirFoto uidDono={u.id} url={foto} nome={nome || u.email} aoSubir={setFoto} />
             <Campo rotulo="Nome" obrigatorio>
               {(id) => <Entrada id={id} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />}
@@ -80,47 +79,69 @@ export default function MinhaConta() {
               )}
             </Campo>
             <div>
-              <Botao type="submit" carregando={salvando} disabled={!alterado} icone={<Save className="size-4" />}>
+              <Botao type="submit" carregando={salvando} disabled={!alterado} icone={<Save />}>
                 Salvar alterações
               </Botao>
             </div>
           </form>
-        </Cartao>
+        </Secao>
 
-        <div className="flex flex-col gap-6">
-          <Cartao>
-            <TituloCartao>Acesso</TituloCartao>
-            <div className="flex flex-col gap-2">
-              <Botao variante="secundario" icone={<KeyRound className="size-4" />} onClick={trocarSenha}>
-                Trocar senha
-              </Botao>
-              <Botao variante="secundario" icone={<LogOut className="size-4" />} onClick={sairDaConta}>
-                Sair da conta
-              </Botao>
-            </div>
-          </Cartao>
-          <ConviteInstalar />
-          {exigeTermo(u) && (
-            <Cartao>
-              <TituloCartao>Termo de imagem</TituloCartao>
-              {u.termosImagem ? (
-                <Aviso tipo="sucesso" titulo="Termo aceito">
-                  {u.data_aceite_termo ? `Aceito em ${data(u.data_aceite_termo)}.` : "Aceito no app anterior, sem data registrada."}
-                </Aviso>
-              ) : (
-                <Aviso tipo="alerta" titulo="Termo pendente" />
-              )}
-              <Botao variante="fantasma" className="mt-3" onClick={() => setVendoTermo(true)}>
-                Ler o termo
-              </Botao>
-            </Cartao>
-          )}
-        </div>
+        <Secao titulo="Acesso">
+          <Linhas>
+            <Linha
+              titulo="Senha"
+              detalhe={`Mandamos um link para ${u.email}`}
+              acao={
+                <Botao tamanho="p" variante="secundario" icone={<KeyRound />} onClick={trocarSenha}>
+                  Trocar
+                </Botao>
+              }
+            />
+            <Linha
+              titulo="Sair da conta"
+              detalhe="Só neste aparelho"
+              acao={
+                <Botao tamanho="p" variante="secundario" icone={<LogOut />} onClick={sairDaConta}>
+                  Sair
+                </Botao>
+              }
+            />
+          </Linhas>
+        </Secao>
+
+        {exigeTermo(u) && (
+          <Secao titulo="Termo de imagem">
+            <Linhas>
+              <Linha
+                titulo="Termo de uso de imagem"
+                detalhe={
+                  u.termosImagem ? (u.data_aceite_termo ? `Aceito em ${data(u.data_aceite_termo)}` : "Aceito no app anterior, sem data registrada") : "Ainda não aceito"
+                }
+                acao={
+                  u.termosImagem ? (
+                    <Tag tom="verde" icone={CircleCheck}>
+                      Aceito
+                    </Tag>
+                  ) : (
+                    <Tag tom="alerta" icone={TriangleAlert}>
+                      Pendente
+                    </Tag>
+                  )
+                }
+              />
+            </Linhas>
+            <Botao variante="fantasma" className="mt-1" onClick={() => setVendoTermo(true)}>
+              Ler o termo
+            </Botao>
+          </Secao>
+        )}
+
+        <ConviteInstalar />
       </div>
 
       <Dialogo aberto={vendoTermo} aoFechar={() => setVendoTermo(false)} titulo="Termo de autorização de uso de imagem" largura="lg">
         <p className="text-sm whitespace-pre-line">{TEXTO_TERMO}</p>
       </Dialogo>
-    </>
+    </div>
   );
 }
