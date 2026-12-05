@@ -201,31 +201,13 @@ firebase deploy --only "firestore:rules,storage" --project texstetsadf-gs1r7g
 
 O `firebase.json` também aponta `firebase/firestore.indexes.json` (cópia dos índices do Flutter). O comando acima não mexe nos índices.
 
-## Decisões tomadas (sujeitas a veto)
+## Especificações e regras de negócio (SDD)
 
-Respostas padrão para as perguntas em aberto do mapa (§14.3) e para o que o app antigo deixava ambíguo. Cada linha diz onde mudar.
+O projeto segue desenvolvimento guiado por especificação: as regras de negócio, as decisões e as funcionalidades novas ficam em [`docs/specs/`](docs/specs/README.md), e o código implementa o que está lá.
 
-| Assunto | Como o app novo faz | Onde mudar |
-|---|---|---|
-| Possível parceiro | Entra, mas vê "Acesso ainda não liberado" até o admin trocar o perfil | `lib/papeis.ts` |
-| Recusa | Admin recusa em `Pendente`; gestor recusa em `Aceito` ou `Em edição`. Motivo obrigatório (5+ caracteres), visível ao parceiro | `lib/status.ts` (`TRANSICOES`) |
-| Reenvio | O parceiro reenvia um recusado **uma vez**: vira vídeo novo, `Pendente`, com `reenvio_de` | `parceiro/enviar`, `parceiro/historico` |
-| Meta mensal | Conta todo vídeo **não recusado** pelo mês de envio (com ano). O mês corrente só mostra progresso. Meses fechados são cobrados desde o mês seguinte à criação da conta, sem compensação entre meses, com a meta **atual** (não há histórico de meta). "Atrasado" = último mês fechado abaixo da meta | `lib/metas.ts` |
-| Rede, categoria e data | O gestor define na entrega | `gestor/quadro.tsx` |
-| Pronto e Publicado | Vídeo `editado` fica Pronto até a data de publicação e passa a Publicado quando ela chega (sem data, continua Pronto) | `lib/etapas.ts` |
-| Cupons | "Meta atingida" quando as vendas chegam à meta do produto, mesmo depois da validade; "Validade vencida" só para quem não chegou. Bater a meta não dispara nada | `components/cupons.tsx` |
-| Autocadastro | Não existe. Só o admin cria contas, com convite por e-mail para definir a senha. O WhatsApp de aviso não leva senha (corrige B-S3) | `admin/usuarios/novo-usuario.tsx` |
-| Contrato | O parceiro vê o próprio PDF em "Benefícios" | `parceiro/beneficios` |
-| Arquivos do admin | Vão para a pasta do **dono** (`users/{uidDono}/uploads`, `perfil`, `contrato`), não para a de quem subiu (corrige B-S6) | `lib/acoes.ts` |
-| Conta Teste | QA com as três áreas; nas regras conta como admin, gestor e parceiro | `lib/papeis.ts`, regras |
-| Termo de imagem | Obrigatório para quem tem área de parceiro (Usuário, Teste). Versionado em `termos_versao`; aceite antigo sem versão vale como versão 1 | `lib/papeis.ts` (`VERSAO_TERMO`) |
-| Excluir usuário | Não existe: desativa (`status: false`). As regras proíbem apagar `User` | ficha do usuário |
-| Trocar e-mail | Só pelo Firebase Console (Authentication) | — |
-| Brutos na entrega | Continuam guardados; o admin pode apagar cada arquivo | `components/dialogo-video-admin.tsx` |
-| Catálogos | Continuam ligados **por nome** (B-I11 não corrigido, por compatibilidade com o Flutter). Excluir mostra quantas fichas usam | `components/cadastros.tsx` |
-| CSV | Separador `;` e BOM, para o Excel em português abrir direto | `lib/csv.ts` |
-| Upload | MP4 ou MOV, até 5 arquivos por vídeo, até 2 GB cada; mantém a extensão real | `parceiro/enviar/formulario-envio.tsx` |
-| `relatorio_user`, ranking, notificação geral | Não implementados (telas de mentira no Flutter) | — |
+- **Regras vigentes**, numeradas por área e com critério de aceite: [`docs/specs/requisitos/`](docs/specs/requisitos/).
+- **Decisões de negócio** (o que foi confirmado e o que segue em aberto): [`docs/specs/decisoes.md`](docs/specs/decisoes.md).
+- **Mudança de regra** começa por uma spec em [`docs/specs/funcionalidades/`](docs/specs/funcionalidades/), seguindo o fluxo de [`docs/specs/README.md`](docs/specs/README.md).
 
 ## O que ficou de fora
 

@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Especificações (SDD)
+
+Este projeto segue desenvolvimento guiado por especificação. Antes de mudar comportamento, leia `docs/specs/README.md`.
+
+- Regras de negócio vigentes: `docs/specs/requisitos/` (IDs como `VID-03`). O código deve obedecer a elas; se divergir, o requisito vence ou a divergência é levada a quem decide.
+- Mudança de regra de negócio só com uma spec aprovada em `docs/specs/funcionalidades/NNN-nome/` (spec → plano → tarefas). Dúvida de negócio é perguntada, nunca presumida.
+- Ao terminar, atualize os requisitos afetados, `docs/specs/decisoes.md` e a situação da spec.
+- Princípios que valem sempre (banco compartilhado com o Flutter, sem backend, verificação): `docs/specs/principios.md`.
