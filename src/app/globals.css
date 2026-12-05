@@ -30,23 +30,7 @@
   /* Grafite das barras e blocos escuros (é o dark-ui do Style Guide) */
   --tm-graphite: var(--tm-dark-ui);
 
-  /* Fundos suaves de status: derivados das cores acima, nunca um hex novo */
-  --tm-primary-soft: color-mix(in srgb, var(--tm-primary) 10%, var(--tm-white));
-  --tm-red-soft: color-mix(in srgb, var(--tm-red) 10%, var(--tm-white));
-  --tm-warning-soft: color-mix(in srgb, var(--tm-warning) 18%, var(--tm-white));
-  --tm-success-soft: color-mix(in srgb, var(--tm-success) 10%, var(--tm-white));
-  --tm-neutral-soft: color-mix(in srgb, var(--tm-neutral) 14%, var(--tm-white));
-  --tm-navy-soft: color-mix(in srgb, var(--tm-navy) 10%, var(--tm-white));
-
-  /* Gradiente de marca: #00678D a 80% indo para #1C2531 */
-  --tm-gradient: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--tm-primary) 80%, transparent),
-    var(--tm-navy)
-  );
-
   /* Diagonal de 61°: skewX(-29deg) deixa as bordas laterais a 61° da horizontal */
-  --tm-diagonal: 61deg;
   --tm-skew: -29deg;
 
   /* Forma: dois raios só, sempre no lado esquerdo; o direito leva o corte de 61° */
@@ -76,12 +60,6 @@
   --color-tm-background-gray: var(--tm-background-gray);
   --color-tm-on-dark: var(--tm-on-dark);
   --color-tm-neutral: var(--tm-neutral);
-  --color-tm-primary-soft: var(--tm-primary-soft);
-  --color-tm-red-soft: var(--tm-red-soft);
-  --color-tm-warning-soft: var(--tm-warning-soft);
-  --color-tm-success-soft: var(--tm-success-soft);
-  --color-tm-neutral-soft: var(--tm-neutral-soft);
-  --color-tm-navy-soft: var(--tm-navy-soft);
   --color-white: var(--tm-white);
   --color-black: var(--tm-black);
 
@@ -146,13 +124,4 @@ body {
   line-height: 1;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-}
-
-/* Legado: some quando as telas antigas forem migradas */
-.tm-faixa {
-  transform: skewX(var(--tm-skew));
-}
-
-.tm-gradiente {
-  background: var(--tm-gradient);
 }

@@ -89,7 +89,7 @@ O site pode ser instalado na tela inicial do Android e do iPhone e abre em tela 
 - **iPhone e iPad:** no Safari, Compartilhar → Adicionar à Tela de Início. O mesmo cartão mostra esse passo a passo, porque o iOS não tem pedido de instalação.
 - Peças: `src/app/manifest.ts` (nome, cores, ícones de `public/icones/`), `src/app/apple-icon.png` (ícone do iPhone), `appleWebApp` e `themeColor` em `src/app/layout.tsx`, `src/components/pwa.tsx` (registro do service worker e convite) e `public/sw.js`.
 - O service worker só é registrado no build (no `next dev` ele serviria código velho). Ele guarda os arquivos com hash de `/_next/static/` e os ícones, busca as páginas na rede (com a última cópia como reserva) e nunca guarda dados do Firebase. **Ao mudar `public/sw.js`, troque a `VERSAO`** para os aparelhos descartarem o cache antigo.
-- No celular, campos têm fonte de 16 px (abaixo disso o Safari dá zoom ao tocar) e as tabelas do admin escondem colunas, levando a informação para baixo do título.
+- No celular, campos têm fonte de 16 px (abaixo disso o Safari dá zoom ao tocar).
 
 ## Estrutura
 
@@ -114,13 +114,50 @@ scripts/                   emuladores, seed e teste de regras
 - **Sair recarrega a página** para não sobrar em memória nada da conta anterior.
 - **Tempo real.** Listas e documentos vêm por `onSnapshot` (`lib/hooks.ts`). As consultas são só de igualdade num campo, com a ordenação feita no cliente, e não exigem índice composto novo.
 
-## Identidade visual
+## Design
 
-- Tokens só em `src/app/globals.css` (`--tm-*`). A paleta padrão do Tailwind está desligada, então nenhuma cor fora da marca entra por engano.
-- Status sempre com **cor, ícone de formato próprio e texto** (`components/selo-status.tsx`, `components/ui/aviso.tsx`). Verde só para sucesso total, âmbar para alerta, vermelho para falha real.
-- Diagonal de 61° (`.tm-faixa`, `skewX(-29deg)`) nos cabeçalhos e no login; gradiente `#00678D` 80% → `#1C2531` no painel da marca.
-- Fonte: Roboto, no lugar da Paralucent (licença não disponível no projeto).
-- Gráfico mensal: uma série, barras de até 24 px, rótulo só no mês atual, tooltip e "Ver em tabela".
+Identidade Tecnomotor (Style Guide de 2022): base grafite, azul `#00678D` e cinzas; corte de 61° e cantos híbridos (como os traços da logo); fonte condensada em títulos, rótulos e números.
+
+- **Tokens** só em `src/app/globals.css` (`--tm-*`, mapeados como `tm-*` no Tailwind). A paleta padrão do Tailwind está desligada, então cor fora da marca não entra por engano. Fora dali, só o grafite de `manifest.ts` e do `themeColor`, que não aceitam variável CSS.
+- **Fontes:** Roboto no texto e Roboto Condensed (`font-cond`) em títulos, rótulos e números, no lugar da Paralucent (licença não disponível no projeto).
+- **Forma:** canto esquerdo arredondado (`--raio-p` 3 px, `--raio-m` 6 px) e direito cortado a 61° (`corte-61`, `corte-61-p`, `corte-61-tag`); `inclinado` faz o paralelogramo (`skewX(-29deg)`) e `desinclinado` endireita o conteúdo. Sombra só em diálogo e toast.
+- **Status** sempre com cor, ícone de formato próprio e texto. Verde só para sucesso total, âmbar para alerta (espera acima do limite, meta abaixo), vermelho para falha real (recusa, erro). O azul claro é acento, nunca status.
+
+### As 5 etapas do vídeo
+
+O mesmo nome em todas as telas e no CSV, tudo vindo de `src/lib/etapas.ts` (o banco não mudou):
+
+| | Etapa | Status gravado | Quem age |
+|---|---|---|---|
+| 1 | Em análise | `Pendente` | admin aprova ou recusa |
+| 2 | Aprovado | `Aceito` | fila do gestor |
+| 3 | Em edição | `editando` | gestor |
+| 4 | Pronto | `editado`, data de publicação futura ou vazia | ninguém: espera a data |
+| 5 | Publicado | `editado`, data de publicação já passada | — |
+| — | Recusado | `Recusado` | o parceiro vê o motivo e pode reenviar uma vez |
+
+`LIMITE_DIAS` (3 dias em análise, 14 em Aprovado e em Em edição) define quando a espera ganha a tag âmbar "N dias".
+
+### Componentes
+
+| Componente | Onde | Para quê |
+|---|---|---|
+| `Botao`, `BotaoIcone`, `classeBotao`, `classeLink` | `ui/base.tsx` | Primário, secundário, perigo, sucesso e fantasma (link); tamanhos p (32 px) e m (44 px). O foco usa anel interno, porque o corte esconde o `outline` |
+| `Tag` / `SeloEtapa` | `ui/tag.tsx`, `etapas.tsx` | Selo sólido com ícone e texto; `numero` mostra "2 · Aprovado" |
+| `TituloPagina`, `Secao` | `ui/base.tsx` | Título da página com ações; seção com título condensado, régua e contagem. Nada de cartão em volta |
+| `Linha` / `Linhas`, `Total` | `ui/base.tsx` | Listas com título, detalhe, valor e ação (`densa` para catálogos) |
+| `Tabela` | `ui/tabela.tsx` | Tabelas do admin e do gestor: colunas declaradas, linha clicável, vazio e carregando |
+| `Segmentos` | `ui/base.tsx` | Meta do mês em paralelogramos (escuro, claro e `mini`) |
+| `Trilha`, `LegendaEtapas`, `ItemVideo`, `DiasNaEtapa`, `FluxoEtapas` | `etapas.tsx` | As 5 etapas de um vídeo, a legenda, a linha de vídeo do parceiro, os dias na etapa e a faixa de contadores do painel |
+| `GraficoMensal` | `grafico-mensal.tsx` | Envios por mês em barras cortadas, com a linha da meta e "Ver em tabela" |
+| `Dialogo`, `useConfirmar` | `ui/dialogo.tsx` | Título condensado e ações no rodapé fixo; prende e devolve o foco; no celular, folha de baixo |
+| `Aviso`, `useToast` | `ui/aviso.tsx`, `ui/toast.tsx` | Faixa e toast com ícone por severidade |
+| `Abas`, `Chips`, `Campo`, `Entrada`, `Selecao`, `AreaTexto`, `Avatar`, `Vazio`, `Carregando` | `ui/base.tsx` | Abas com setas do teclado; campos de 16 px no celular; vazio só com texto e ação |
+
+### Celular e computador
+
+- **Parceiro:** mobile first (`casca-parceiro.tsx`), com barra grafite no alto e abas fixas embaixo (Enviar no centro). No computador, a mesma coluna de 480 px centralizada.
+- **Admin e gestor:** só desktop (`casca-equipe.tsx`), com barra superior e conteúdo até 1440 px. Abaixo de 1024 px aparece "Esta área foi feita para o computador", com "Continuar mesmo assim" para uma aprovação urgente pelo celular.
 
 ## Compatibilidade com o app Flutter
 
@@ -175,7 +212,7 @@ Respostas padrão para as perguntas em aberto do mapa (§14.3) e para o que o ap
 | Reenvio | O parceiro reenvia um recusado **uma vez**: vira vídeo novo, `Pendente`, com `reenvio_de` | `parceiro/enviar`, `parceiro/historico` |
 | Meta mensal | Conta todo vídeo **não recusado** pelo mês de envio (com ano). O mês corrente só mostra progresso. Meses fechados são cobrados desde o mês seguinte à criação da conta, sem compensação entre meses, com a meta **atual** (não há histórico de meta). "Atrasado" = último mês fechado abaixo da meta | `lib/metas.ts` |
 | Rede, categoria e data | O gestor define na entrega | `gestor/quadro.tsx` |
-| "Lançado" | Vídeo `editado` com data programada já passada | `components/selo-status.tsx` |
+| Pronto e Publicado | Vídeo `editado` fica Pronto até a data de publicação e passa a Publicado quando ela chega (sem data, continua Pronto) | `lib/etapas.ts` |
 | Cupons | "Meta atingida" quando as vendas chegam à meta do produto, mesmo depois da validade; "Validade vencida" só para quem não chegou. Bater a meta não dispara nada | `components/cupons.tsx` |
 | Autocadastro | Não existe. Só o admin cria contas, com convite por e-mail para definir a senha. O WhatsApp de aviso não leva senha (corrige B-S3) | `admin/usuarios/novo-usuario.tsx` |
 | Contrato | O parceiro vê o próprio PDF em "Benefícios" | `parceiro/beneficios` |

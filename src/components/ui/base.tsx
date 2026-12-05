@@ -12,13 +12,11 @@ import { iniciais } from "@/lib/formato";
  * rótulo condensado itálico em caixa alta (Style Guide). O recorte (clip-path) esconderia
  * o contorno de foco, por isso o foco é um anel por dentro (inset-ring).
  */
-type VarianteBotao = "primario" | "secundario" | "escuro" | "destaque" | "perigo" | "sucesso" | "fantasma";
+type VarianteBotao = "primario" | "secundario" | "perigo" | "sucesso" | "fantasma";
 
 const VARIANTE: Record<VarianteBotao, string> = {
   primario: "bg-tm-primary text-white hover:bg-tm-navy focus-visible:inset-ring-tm-accent-light",
   secundario: "bg-tm-background-gray text-tm-black hover:bg-tm-surface-variant focus-visible:inset-ring-tm-primary",
-  escuro: "bg-tm-graphite text-white hover:bg-tm-black focus-visible:inset-ring-tm-accent-light",
-  destaque: "bg-tm-accent text-tm-black hover:bg-tm-accent-light focus-visible:inset-ring-tm-graphite",
   perigo: "bg-tm-red text-white hover:brightness-90 focus-visible:inset-ring-tm-accent-light",
   sucesso: "bg-tm-success text-white hover:brightness-90 focus-visible:inset-ring-tm-accent-light",
   fantasma: "text-tm-primary hover:underline",
@@ -363,7 +361,7 @@ export function Carregando({ texto = "Carregando…", className }: { texto?: str
 }
 
 /** Estado vazio: uma frase e, se houver, o que fazer. Sem ícone decorativo. */
-export function Vazio({ titulo, children, className }: { icone?: React.ReactNode; titulo: string; children?: React.ReactNode; className?: string }) {
+export function Vazio({ titulo, children, className }: { titulo: string; children?: React.ReactNode; className?: string }) {
   return (
     <div className={clsx("py-5", className)}>
       <p className="text-[15px] font-medium text-tm-black">{titulo}</p>
@@ -461,64 +459,6 @@ export function Abas<T extends string>({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------- legado (sai quando as telas forem migradas)
-
-/** @deprecated Use Secao. Mantido só até a migração das telas. */
-export function Cartao({ className, children, ...resto }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <section className={clsx("rounded-l-m border border-tm-surface-variant bg-white p-4 sm:p-5", className)} {...resto}>
-      {children}
-    </section>
-  );
-}
-
-/** @deprecated Use Secao. O ícone não é mais desenhado: título de seção não leva ícone. */
-export function TituloCartao({ children, acao }: { children: React.ReactNode; acao?: React.ReactNode; icone?: React.ReactNode }) {
-  return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-cond text-sm leading-none font-bold tracking-[0.08em] text-tm-black uppercase">{children}</h2>
-      {acao}
-    </div>
-  );
-}
-
-/** @deprecated Use TituloPagina. */
-export function CabecalhoPagina({ titulo, subtitulo, acoes }: { titulo: string; subtitulo?: React.ReactNode; acoes?: React.ReactNode }) {
-  return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="font-cond text-[32px] leading-none font-bold tracking-[-0.01em] text-tm-black">{titulo}</h1>
-        {subtitulo && <p className="mt-2 text-sm text-tm-text-secondary">{subtitulo}</p>}
-      </div>
-      {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
-    </header>
-  );
-}
-
-/** @deprecated Some na migração do painel. */
-export function Kpi({ titulo, valor, nota }: { titulo: string; valor: React.ReactNode; icone?: React.ReactNode; nota?: React.ReactNode }) {
-  return (
-    <div className="border-t-[3px] border-tm-black bg-white pt-3">
-      <p className="rotulo text-tm-text-secondary">{titulo}</p>
-      <p className="mt-2 font-cond text-[40px] leading-none font-bold text-tm-black tabular-nums">{valor}</p>
-      {nota && <p className="mt-1.5 text-[13px] text-tm-text-secondary">{nota}</p>}
-    </div>
-  );
-}
-
-/** @deprecated Use Segmentos. */
-export function BarraProgresso({ fracao, rotulo, atingida }: { fracao: number; rotulo: string; atingida?: boolean }) {
-  const pct = Math.round(Math.max(0, Math.min(1, fracao)) * 100);
-  return (
-    <div>
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={rotulo} className="h-2 overflow-hidden bg-tm-background-gray">
-        <div className={clsx("h-full", atingida ? "bg-tm-success" : "bg-tm-primary")} style={{ width: `${pct}%` }} />
-      </div>
-      <p className="mt-1 text-[13px] text-tm-text-secondary">{rotulo}</p>
     </div>
   );
 }

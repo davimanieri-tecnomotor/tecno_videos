@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink, FileVideo, Film, Trash2 } from "lucide-react";
 import { clsx } from "clsx";
-import { data, dataHora, nomeExibicao, tamanhoArquivo } from "@/lib/formato";
+import { data, dataCurta, dataHora, nomeExibicao, tamanhoArquivo } from "@/lib/formato";
 import { ROTULO_STATUS, STATUS, normalizarStatus } from "@/lib/status";
 import type { Usuario, Video } from "@/lib/tipos";
 import { frase, lancado, linkFinal } from "@/lib/etapas";
@@ -35,7 +35,7 @@ function passos(v: Video): Passo[] {
     return lista;
   }
   lista.push({ rotulo: "4 · Pronto", quando: v.data_entrega, feito: v.status === STATUS.editado });
-  lista.push({ rotulo: lancado(v) ? "5 · Publicado" : "5 · Publicação marcada", quando: v.data_programada, feito: lancado(v) });
+  lista.push({ rotulo: "5 · Publicado", quando: v.data_programada, feito: lancado(v) });
   return lista;
 }
 
@@ -65,7 +65,8 @@ function ListaEtapas({ video }: { video: Video }) {
             {i === atual && !p.recusa && <span className="sr-only"> (etapa atual)</span>}
           </span>
           <span className="text-right text-[13px] text-tm-text-secondary tabular-nums">
-            {p.quando ? dataHora(p.quando) : p.feito ? "sem data" : "aguardando"}
+            {/* Só a publicação tem data antes de acontecer: é a data marcada pelo gestor. */}
+            {p.quando ? (p.feito ? dataHora(p.quando) : `marcado para ${dataCurta(p.quando)}`) : p.feito ? "sem data" : "aguardando"}
           </span>
         </li>
       ))}
@@ -125,7 +126,7 @@ function Arquivos({ video, aoRemoverArquivo, lado }: { video: Video; aoRemoverAr
 function DadoPublicacao({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
     <>
-      <dt className="rotulo border-b border-tm-surface-variant py-2.5 pr-5 text-tm-text-secondary">{rotulo}</dt>
+      <dt className="rotulo border-b border-tm-surface-variant pt-[13px] pb-2.5 pr-5 text-tm-text-secondary">{rotulo}</dt>
       <dd className="border-b border-tm-surface-variant py-2.5 text-tm-black">{children}</dd>
     </>
   );
@@ -145,7 +146,6 @@ export function DetalheVideo({
   mostrarDono,
   linkDono,
   aoRemoverArquivo,
-  acoes,
   extra,
   ocultarObservacoes,
 }: {
@@ -155,7 +155,6 @@ export function DetalheVideo({
   /** Endereço da ficha do parceiro (só o admin tem). */
   linkDono?: string;
   aoRemoverArquivo?: (url: string) => void;
-  acoes?: React.ReactNode;
   /** Conteúdo depois das observações (ex.: campo de observações para a edição). */
   extra?: React.ReactNode;
   /** As observações já aparecem num campo editável (análise do admin): não repetir. */
@@ -204,7 +203,7 @@ export function DetalheVideo({
 
   const publicacao = final && (
     <Secao titulo="Publicação" nivel={3}>
-      <dl className="grid grid-cols-[auto_1fr] items-baseline text-[15px]">
+      <dl className="grid grid-cols-[auto_1fr] text-[15px]">
         <DadoPublicacao rotulo="Rede">{video.rede || "Não informada"}</DadoPublicacao>
         <DadoPublicacao rotulo="Data">{video.data_programada ? dataHora(video.data_programada) : "Sem data marcada"}</DadoPublicacao>
         <DadoPublicacao rotulo="Categoria">{video.categoria.length ? video.categoria.join(", ") : "Sem categoria"}</DadoPublicacao>
@@ -239,41 +238,36 @@ export function DetalheVideo({
     </p>
   );
 
-  const rodape = acoes && <div className="flex flex-wrap justify-end gap-2 border-t border-tm-surface-variant pt-4">{acoes}</div>;
-
   if (equipe) {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="flex min-w-0 flex-col gap-6">
-            {cabecalho}
-            {avisos}
-            <Secao titulo="Arquivos brutos" conta={qtdArquivos} nivel={3}>
-              <Arquivos video={video} aoRemoverArquivo={aoRemoverArquivo} lado />
-            </Secao>
-            {observacoes}
-            {extra}
-          </div>
-          <div className="flex min-w-0 flex-col gap-6">
-            <div className="flex items-start gap-3 rounded-l-m bg-tm-background-gray p-3">
-              <Avatar url={dono?.photo_url} nome={nomeExibicao(dono)} tamanho={40} />
-              <div className="min-w-0 text-sm">
-                <p className="font-medium text-tm-black">{nomeExibicao(dono)}</p>
-                <p className="truncate text-tm-text-secondary">{dono?.email ?? "Cadastro do parceiro não encontrado"}</p>
-                {linkDono && dono && (
-                  <Link href={linkDono} className={clsx(classeLink, "mt-2 py-0.5")}>
-                    Ficha do parceiro <ArrowRight aria-hidden />
-                  </Link>
-                )}
-              </div>
-            </div>
-            {etapas}
-            {publicacao}
-            {historico}
-            {reenvio}
-          </div>
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {cabecalho}
+          {avisos}
+          <Secao titulo="Arquivos brutos" conta={qtdArquivos} nivel={3}>
+            <Arquivos video={video} aoRemoverArquivo={aoRemoverArquivo} lado />
+          </Secao>
+          {observacoes}
+          {extra}
         </div>
-        {rodape}
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex items-start gap-3 rounded-l-m bg-tm-background-gray p-3">
+            <Avatar url={dono?.photo_url} nome={nomeExibicao(dono)} tamanho={40} />
+            <div className="min-w-0 text-sm">
+              <p className="font-medium text-tm-black">{nomeExibicao(dono)}</p>
+              <p className="truncate text-tm-text-secondary">{dono?.email ?? "Cadastro do parceiro não encontrado"}</p>
+              {linkDono && dono && (
+                <Link href={linkDono} className={clsx(classeLink, "mt-2 py-0.5")}>
+                  Ficha do parceiro <ArrowRight aria-hidden />
+                </Link>
+              )}
+            </div>
+          </div>
+          {etapas}
+          {publicacao}
+          {historico}
+          {reenvio}
+        </div>
       </div>
     );
   }
@@ -294,7 +288,6 @@ export function DetalheVideo({
       {historico}
       {reenvio}
       {extra}
-      {rodape}
     </div>
   );
 }
