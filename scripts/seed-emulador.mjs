@@ -78,6 +78,12 @@ for (const c of CONTAS) {
   });
 }
 
+// Histórico de meta (spec 001). O Paulo subiu de 3 para 4 há dois meses: os meses antes disso valem com 3.
+// A Carla tem 3 registrados, mas a meta atual é 2: simula uma mudança feita pelo app Flutter, sem histórico
+// (regra 5 da spec), que vale a partir do mês corrente.
+await ref(uid.parceiro).update({ historico_meta: [{ de: 3, para: 4, em: ts(mesesAtras(2, 12)), por: uid.admin }] });
+await ref(uid.carla).update({ historico_meta: [{ de: 2, para: 3, em: ts(mesesAtras(3, 8)), por: uid.admin }] });
+
 // ------------------------------------------------------------------ catálogos
 const lote = db.batch();
 for (const nome of ["Linha Leve", "Linha Diesel", "Ar-Condicionado", "Undercar", "Reparação de módulos"]) lote.set(db.collection("especialidade").doc(), { nome });

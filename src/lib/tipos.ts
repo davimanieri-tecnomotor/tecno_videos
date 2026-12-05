@@ -47,6 +47,19 @@ export interface Usuario {
   /** false bloqueia o login. */
   status: boolean;
   arquivo_contrato: string;
+  /** novo: mudanças de meta feitas pelo app novo, da mais antiga para a mais recente (spec 001). */
+  historico_meta: MudancaMeta[];
+}
+
+/** novo: uma mudança de meta. O Flutter não grava isto; ver metaDoMes em lib/metas.ts. */
+export interface MudancaMeta {
+  /** Meta antes da mudança (0 = sem meta). */
+  de: number;
+  /** Meta depois da mudança (0 = sem meta). */
+  para: number;
+  em: Date;
+  /** uid de quem mudou. */
+  por: string;
 }
 
 /** novo: arquivo bruto enviado pelo parceiro, com o caminho no Storage para poder apagar. */

@@ -7,8 +7,8 @@ Cada linha é uma decisão que define uma regra. **Padrão** = adotada na reescr
 | D-01 | A meta conta todo vídeo enviado no mês, menos os recusados (conta já Em análise) | Confirmada em 05/12/2026 | MET-02 |
 | D-02 | O recusado pode ser reenviado uma vez; o reenvio é um vídeo novo ligado a ele | Confirmada em 05/12/2026 | ENV-05 |
 | D-03 | Pronto vira Publicado sozinho quando chega a data de publicação; o gestor não confirma a postagem | Confirmada em 05/12/2026 | VID-07 |
-| D-04 | Mudar a meta não muda o passado: cada mês fechado usa a meta que valia nele | Confirmada em 05/12/2026 (a implementar) | MET-06, spec 001 |
-| D-05 | A meta nova vale já no mês em que foi mudada | Confirmada em 05/12/2026 (a implementar) | MET-06, spec 001 |
+| D-04 | Mudar a meta não muda o passado: cada mês fechado usa a meta que valia nele | Confirmada em 05/12/2026; implementada na spec 001 | MET-06, spec 001 |
+| D-05 | A meta nova vale já no mês em que foi mudada | Confirmada em 05/12/2026; implementada na spec 001 | MET-06, spec 001 |
 | D-06 | O gestor pode recusar em Aprovado e em Em edição, com motivo visível ao parceiro | Confirmada em 05/12/2026 | VID-03 |
 | D-07 | Alerta de espera: 3 dias em Em análise, 14 em Aprovado, 14 em Em edição | Confirmada em 05/12/2026 | VID-08 |
 | D-08 | Cupom que bate a meta de vendas depois da validade conta como "Meta atingida" | **Em aberto**: fica como está até decidir | BEN-07 |

@@ -27,8 +27,11 @@ const DESCRICAO_PAPEL: Record<string, string> = {
   "Possível parceiro": "Parceiro em prospecção: entra, mas ainda sem acesso às áreas.",
 };
 
-/** Campos da ficha do usuário, usados na criação e na edição. Catálogos ligados por nome (compatível com o Flutter). */
-export function CamposUsuario({ valor, aoMudar }: { valor: CamposFicha; aoMudar: (v: CamposFicha) => void }) {
+/**
+ * Campos da ficha do usuário, usados na criação e na edição. Catálogos ligados por nome (compatível com o Flutter).
+ * `edicao`: ficha que já existe, em que mudar a meta fica registrado no histórico (spec 001).
+ */
+export function CamposUsuario({ valor, aoMudar, edicao }: { valor: CamposFicha; aoMudar: (v: CamposFicha) => void; edicao?: boolean }) {
   const especialidades = useCatalogo(COL.especialidade);
   const tipos = useCatalogo(COL.tipoUsuario);
   const regioes = useCatalogo(COL.regiao);
@@ -56,7 +59,10 @@ export function CamposUsuario({ valor, aoMudar }: { valor: CamposFicha; aoMudar:
             </Selecao>
           )}
         </Campo>
-        <Campo rotulo="Meta mensal de vídeos" ajuda="0 = sem meta.">
+        <Campo
+          rotulo="Meta mensal de vídeos"
+          ajuda={edicao ? "0 = sem meta. A meta nova já vale para este mês; os meses fechados continuam com a meta de cada um." : "0 = sem meta."}
+        >
           {(id, desc) => (
             <Entrada
               id={id}

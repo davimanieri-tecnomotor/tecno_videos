@@ -212,14 +212,21 @@ export type CamposFicha = Pick<
   | "regiaoAtuacao"
 >;
 
-/** Salva a ficha pelo admin. Sempre regrava `uid` igual ao id do documento (corrige B-I2). */
-export async function salvarFicha(u: Usuario, campos: CamposFicha & { photo_url?: string }) {
+/**
+ * Salva a ficha pelo admin. Sempre regrava `uid` igual ao id do documento (corrige B-I2).
+ * Se a meta mudou, registra a mudança em `historico_meta` (spec 001); salvar sem mudar a meta não registra nada.
+ */
+export async function salvarFicha(u: Usuario, campos: CamposFicha & { photo_url?: string }, porUid: string) {
+  const antes = u.meta > 0 ? u.meta : 0;
+  const depois = campos.meta > 0 ? campos.meta : 0;
   await updateDoc(u.ref, {
     ...campos,
     display_name: campos.display_name.trim(),
     phone_number: campos.phone_number.trim(),
     observacao: campos.observacao.trim(),
     uid: u.id,
+    // serverTimestamp() não é aceito dentro de arrays: a mudança usa a hora do cliente, como o histórico de status.
+    ...(depois !== antes ? { historico_meta: arrayUnion({ de: antes, para: depois, em: Timestamp.now(), por: porUid }) } : {}),
   });
 }
 

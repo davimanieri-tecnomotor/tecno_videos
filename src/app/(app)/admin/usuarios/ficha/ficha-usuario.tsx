@@ -30,13 +30,13 @@ import {
   urlDoArquivo,
   type CamposFicha,
 } from "@/lib/acoes";
-import { useSugestoesDoUsuario, useVideosDoUsuario } from "@/lib/consultas";
+import { useSugestoesDoUsuario, useTodosUsuarios, useVideosDoUsuario } from "@/lib/consultas";
 import { COL, convUsuario } from "@/lib/db";
 import { firebase } from "@/lib/firebase";
 import { desdeQuando } from "@/lib/etapas";
 import { data, dataCurta, dataHora, linkWhatsApp, mesAno, mesAnoInicio, nomeExibicao, ultimoAcesso } from "@/lib/formato";
 import { useDocumento } from "@/lib/hooks";
-import { enviadosPorMes, mesesAbaixoDaMeta, progressoDoMes, temMeta } from "@/lib/metas";
+import { enviadosPorMes, mesesAbaixoDaMeta, metasDosMeses, progressoDoMes, temMeta } from "@/lib/metas";
 import { papel, termoAceito } from "@/lib/papeis";
 import type { Usuario, Video } from "@/lib/tipos";
 
@@ -166,7 +166,7 @@ function AbaDados({ u }: { u: Usuario }) {
     }
     setGravando(true);
     try {
-      await salvarFicha(u, { ...campos, photo_url: foto });
+      await salvarFicha(u, { ...campos, photo_url: foto }, eu.id);
       toast.sucesso("Ficha salva.");
     } catch (e) {
       toast.erro(e);
@@ -193,7 +193,7 @@ function AbaDados({ u }: { u: Usuario }) {
           <Campo rotulo="E-mail de acesso" ajuda="Trocar o e-mail de login exige o Firebase Console (Authentication); aqui ele só é exibido.">
             {(id, desc) => <Entrada id={id} aria-describedby={desc} value={u.email} disabled />}
           </Campo>
-          <CamposUsuario valor={campos} aoMudar={setCampos} />
+          <CamposUsuario valor={campos} aoMudar={setCampos} edicao />
           {souEu && <Aviso tipo="info" titulo="Esta é a sua conta: perfil e situação não podem ser alterados por você." />}
           <div>
             <Botao onClick={salvar} carregando={gravando} icone={<Save />}>
@@ -250,27 +250,26 @@ function AbaDados({ u }: { u: Usuario }) {
   );
 }
 
-/** Meta do mês corrente em segmentos e os meses fechados abaixo da meta (regra em lib/metas.ts). */
+/** Meta do mês corrente em segmentos e os meses fechados abaixo da meta de cada um (regra em lib/metas.ts). */
 function MetaDoMes({ u, videos }: { u: Usuario; videos: Video[] }) {
-  if (!temMeta(u)) {
-    return (
-      <Secao titulo="Meta do mês">
-        <Vazio titulo="Sem meta definida.">Defina a meta mensal na aba Dados.</Vazio>
-      </Secao>
-    );
-  }
   const p = progressoDoMes(u, videos);
   const abaixo = mesesAbaixoDaMeta(u, videos);
   const faltam = p.meta - p.enviados;
   return (
     <Secao titulo="Meta do mês">
-      <p className="mt-4 font-cond text-5xl leading-none font-bold text-tm-black tabular-nums">
-        {p.enviados} <span className="text-2xl font-medium text-tm-text-secondary">de {p.meta}</span>
-      </p>
-      <Segmentos total={p.meta} cheios={p.enviados} rotulo={`${p.enviados} de ${p.meta} vídeos em ${mesAno(p.mes)}`} className="mt-4" />
-      <p className="mt-3 text-[15px] text-tm-text">
-        {p.atingida ? `Meta de ${mesAno(p.mes)} cumprida.` : `${faltam === 1 ? "Falta 1 vídeo" : `Faltam ${faltam} vídeos`} em ${mesAno(p.mes)}. Recusados não contam.`}
-      </p>
+      {temMeta(u) ? (
+        <>
+          <p className="mt-4 font-cond text-5xl leading-none font-bold text-tm-black tabular-nums">
+            {p.enviados} <span className="text-2xl font-medium text-tm-text-secondary">de {p.meta}</span>
+          </p>
+          <Segmentos total={p.meta} cheios={p.enviados} rotulo={`${p.enviados} de ${p.meta} vídeos em ${mesAno(p.mes)}`} className="mt-4" />
+          <p className="mt-3 text-[15px] text-tm-text">
+            {p.atingida ? `Meta de ${mesAno(p.mes)} cumprida.` : `${faltam === 1 ? "Falta 1 vídeo" : `Faltam ${faltam} vídeos`} em ${mesAno(p.mes)}. Recusados não contam.`}
+          </p>
+        </>
+      ) : (
+        <Vazio titulo="Sem meta neste mês.">Defina a meta mensal na aba Dados.</Vazio>
+      )}
       <p className="rotulo mt-6 mb-1 text-tm-text-secondary">Meses abaixo da meta</p>
       {abaixo.length === 0 ? (
         <p className="py-3 text-[15px] text-tm-text">Nenhum nos últimos 6 meses.</p>
@@ -286,7 +285,43 @@ function MetaDoMes({ u, videos }: { u: Usuario; videos: Video[] }) {
           ))}
         </Linhas>
       )}
+      <MudancasDeMeta u={u} />
     </Secao>
+  );
+}
+
+const textoMeta = (n: number) => (n > 0 ? (n === 1 ? "1 vídeo" : `${n} vídeos`) : "sem meta");
+
+/** Mudanças de meta registradas, da mais recente para a mais antiga (spec 001). */
+function MudancasDeMeta({ u }: { u: Usuario }) {
+  const usuarios = useTodosUsuarios();
+  const lista = [...u.historico_meta].reverse();
+  const nome = (uid: string) => {
+    const quem = usuarios.dados.find((x) => x.id === uid);
+    return quem ? nomeExibicao(quem) : "conta removida";
+  };
+  const atual = u.meta > 0 ? u.meta : 0;
+  // Meta mudada pelo app Flutter, que não registra histórico: vale a partir deste mês (regra 5 da spec 001).
+  const mudouFora = lista.length > 0 && lista[0].para !== atual;
+  return (
+    <>
+      <p className="rotulo mt-6 mb-1 text-tm-text-secondary">Mudanças de meta</p>
+      {lista.length === 0 ? (
+        <p className="py-3 text-[15px] text-tm-text">Nenhuma mudança registrada. A meta atual vale para todos os meses.</p>
+      ) : (
+        <Linhas>
+          {mudouFora && <Linha densa titulo={`Agora: ${textoMeta(atual)}`} detalhe="Mudada fora deste app, sem data registrada. Vale a partir deste mês." />}
+          {lista.map((m) => (
+            <Linha
+              key={`${m.em.getTime()}-${m.para}`}
+              densa
+              titulo={`${textoMeta(m.de)} → ${textoMeta(m.para)}`}
+              detalhe={`${dataHora(m.em)} · ${usuarios.carregando ? "…" : nome(m.por)}`}
+            />
+          ))}
+        </Linhas>
+      )}
+    </>
   );
 }
 
@@ -301,7 +336,7 @@ function AbaVideos({ u }: { u: Usuario }) {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-14">
         <MetaDoMes u={u} videos={videos.dados} />
         <Secao titulo="Vídeos que contam para a meta">
-          <GraficoMensal pontos={enviadosPorMes(videos.dados, 12, { soQueContam: true })} meta={temMeta(u) ? u.meta : undefined} />
+          <GraficoMensal pontos={metasDosMeses(u, enviadosPorMes(videos.dados, 12, { soQueContam: true }))} />
         </Secao>
       </div>
       <Secao titulo="Vídeos" conta={lista.length}>

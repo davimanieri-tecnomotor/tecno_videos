@@ -6,6 +6,7 @@ import { deleteApp, initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import {
   addDoc,
+  arrayUnion,
   collection,
   connectFirestoreEmulator,
   deleteDoc,
@@ -68,6 +69,7 @@ const videoCarla = (await adminDb.collection("Video").where("user", "==", adminD
 const sugestao = (await adminDb.collection("sugestao_videos").where("user", "==", adminDb.doc(`User/${uidParceiro}`)).limit(1).get()).docs[0];
 const ticket = (await adminDb.collection("ticket").where("user", "==", adminDb.doc(`User/${uidParceiro}`)).limit(1).get()).docs[0].id;
 const nomeParceiro = (await adminDb.doc(`User/${uidParceiro}`).get()).get("display_name");
+const historicoCarla = (await adminDb.doc(`User/${uidCarla}`).get()).get("historico_meta") ?? null;
 const semFicha = await adminAuth.createUser({ email: "semficha@teste.local", password: SENHA_TESTE });
 
 const A = await sessao("admin@teste.local");
@@ -105,6 +107,12 @@ await caso("Parceiro lê a própria ficha", "permitido", () => getDoc(P.eu));
 await caso("Parceiro muda o próprio nome", "permitido", () => updateDoc(P.eu, { display_name: `${nomeParceiro} (teste)` }));
 await caso("Parceiro muda o próprio perfil de acesso", "negado", () => updateDoc(P.eu, { nivel_acesso: "Administrador" }));
 await caso("Parceiro muda a própria meta", "negado", () => updateDoc(P.eu, { meta: 0 }));
+await caso("Parceiro grava no próprio histórico de meta", "negado", () =>
+  updateDoc(P.eu, { historico_meta: arrayUnion({ de: 4, para: 0, em: Timestamp.now(), por: P.uid }) }),
+);
+await caso("Admin registra mudança de meta no histórico", "permitido", () =>
+  updateDoc(doc(A.db, "User", uidCarla), { historico_meta: arrayUnion({ de: 2, para: 2, em: Timestamp.now(), por: A.uid }) }),
+);
 await caso("Parceiro lista usuários", "negado", () => getDocs(collection(P.db, "User")));
 await caso("Conta desativada muda o próprio nome", "negado", () => updateDoc(B.eu, { display_name: "Outro" }));
 await caso("Gestor lista usuários", "permitido", () => getDocs(collection(G.db, "User")));
@@ -146,6 +154,7 @@ await adminDb.doc(`Video/${ID_VIDEO}`).delete();
 await adminDb.doc("categoriaVideo/regras-categoria").delete();
 await adminDb.doc("especialidade/regras-especialidade").delete();
 await adminDb.doc(`User/${uidParceiro}`).update({ display_name: nomeParceiro });
+await adminDb.doc(`User/${uidCarla}`).update({ historico_meta: historicoCarla ?? (await import("firebase-admin/firestore")).FieldValue.delete() });
 await sugestao.ref.update({ feito: sugestao.get("feito") ?? false });
 for (const caminho of [meuArquivo, `users/${P.uid}/contrato/regras-teste.pdf`]) await adminBucket.file(caminho).delete().catch(() => undefined);
 await adminAuth.deleteUser(semFicha.uid);

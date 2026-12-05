@@ -15,7 +15,7 @@ import { Dialogo } from "@/components/ui/dialogo";
 import { useVideosDoUsuario } from "@/lib/consultas";
 import { ETAPA, ETAPAS, chaveEtapa, type ChaveEtapa } from "@/lib/etapas";
 import { dataCurta, mesAnoInicio } from "@/lib/formato";
-import { enviadosPorMes, mesesAbaixoDaMeta, temMeta } from "@/lib/metas";
+import { enviadosPorMes, mesesAbaixoDaMeta, metasDosMeses } from "@/lib/metas";
 import { STATUS } from "@/lib/status";
 import type { Usuario, Video } from "@/lib/tipos";
 
@@ -64,11 +64,13 @@ function ChipsEtapa({ ativo, aoMudar, conta }: { ativo: Filtro; aoMudar: (f: Fil
  * 7 barras: os 6 meses fechados que a regra olha (lib/metas.ts) e o mês em aberto.
  */
 function MetaMesAMes({ usuario, videos }: { usuario: Usuario; videos: Video[] }) {
-  const comMeta = temMeta(usuario);
+  const pontos = metasDosMeses(usuario, enviadosPorMes(videos, 7, { soQueContam: true }));
+  // Com meta em algum dos meses do gráfico (a meta pode ter mudado ou saído; spec 001).
+  const comMeta = pontos.some((p) => p.meta > 0);
   const abaixo = mesesAbaixoDaMeta(usuario, videos);
   return (
     <Secao id="meta" titulo={comMeta ? "Sua meta mês a mês" : "Envios por mês"}>
-      <GraficoMensal pontos={enviadosPorMes(videos, 7, { soQueContam: true })} meta={comMeta ? usuario.meta : undefined} />
+      <GraficoMensal pontos={pontos} />
       {comMeta && (
         <div className="mt-6">
           <p className="rotulo mb-1 text-tm-text-secondary">Meses abaixo da meta</p>
@@ -86,7 +88,7 @@ function MetaMesAMes({ usuario, videos }: { usuario: Usuario; videos: Video[] })
               ))}
             </Linhas>
           )}
-          <p className="mt-3 text-[13px] text-tm-text-secondary">Conta o vídeo enviado no mês, menos os recusados. Um mês não compensa o outro.</p>
+          <p className="mt-3 text-[13px] text-tm-text-secondary">Conta o vídeo enviado no mês, menos os recusados. Cada mês vale com a meta que tinha. Um mês não compensa o outro.</p>
         </div>
       )}
     </Secao>

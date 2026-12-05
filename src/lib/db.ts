@@ -14,6 +14,7 @@ import type {
   Dever,
   EventoStatus,
   ItemCatalogo,
+  MudancaMeta,
   Produto,
   ProdutoTicket,
   Receita,
@@ -83,7 +84,20 @@ export const convUsuario = conversor<Usuario>((d) => ({
   termos_versao: txt(d.termos_versao),
   status: bool(d.status),
   arquivo_contrato: txt(d.arquivo_contrato),
+  historico_meta: mudancasMeta(d.historico_meta),
 }));
+
+/** Histórico de meta em ordem de data. Entrada sem data ou sem meta nova é descartada. */
+function mudancasMeta(v: unknown): MudancaMeta[] {
+  if (!Array.isArray(v)) return [];
+  const metaOuZero = (n: number) => (n > 0 ? n : 0);
+  return v
+    .filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null)
+    .map((x) => ({ de: metaOuZero(num(x.de)), para: num(x.para, Number.NaN), em: dt(x.em), por: txt(x.por) }))
+    .filter((m): m is MudancaMeta => m.em !== null && Number.isFinite(m.para))
+    .map((m) => ({ ...m, para: metaOuZero(m.para) }))
+    .sort((a, b) => a.em.getTime() - b.em.getTime());
+}
 
 function arquivosBrutos(v: unknown): ArquivoBruto[] {
   if (!Array.isArray(v)) return [];

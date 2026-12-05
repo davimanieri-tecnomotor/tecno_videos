@@ -53,7 +53,7 @@ O TecVideos segue desenvolvimento guiado por especificação: **o que o app deve
 
 | Nº | Nome | Situação |
 |---|---|---|
-| 001 | [Histórico de meta](funcionalidades/001-historico-de-meta/spec.md) | Em revisão: regras aprovadas, falta o ok nos detalhes de tela |
+| 001 | [Histórico de meta](funcionalidades/001-historico-de-meta/spec.md) | Concluída em 05/12/2026 |
 
 ## Em aberto
 

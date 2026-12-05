@@ -1,7 +1,7 @@
 # 001 · Histórico de meta
 
-**Situação:** Em revisão. As regras de negócio foram aprovadas em 05/12/2026; faltam o ok nos detalhes de tela marcados como *(proposta)*.
-**Regras:** cria MET-06; muda o cálculo de MET-04 e MET-05.
+**Situação:** Concluída em 05/12/2026. Regras aprovadas em 05/12/2026; os detalhes de tela foram aprovados junto com o pedido de implementação.
+**Regras:** cria MET-06 (Vigente); muda o cálculo de MET-04 e MET-05.
 **Decisões:** D-04, D-05, D-09.
 
 ## Problema
@@ -24,11 +24,11 @@ Hoje a ficha guarda só a meta atual. Quando o admin muda a meta, a meta nova pa
 ### Telas
 
 - **Ficha do parceiro (admin), aba Vídeos e metas:**
-  - os meses abaixo da meta mostram "n de m" com a meta daquele mês;
-  - *(proposta)* uma lista "Mudanças de meta", com a data, "de → para" e quem mudou, da mais recente para a mais antiga.
-- **Campo Meta na ficha:** *(proposta)* ajuda "A meta nova já vale para este mês. Os meses fechados continuam com a meta de cada um."
-- **Parceiro (Início e Vídeos)** e **painel do admin ("Abaixo da meta em <mês>")**: os números "n de m" usam a meta de cada mês.
-- **Gráfico "Envios por mês":** *(proposta)* a linha tracejada acompanha a meta de cada mês, em degrau quando ela mudou, e "Ver em tabela" ganha a coluna da meta do mês. Hoje a linha é reta, na meta atual.
+  - os meses abaixo da meta mostram "n de m" com a meta daquele mês, mesmo quando a meta atual é 0;
+  - lista "Mudanças de meta", da mais recente para a mais antiga: "3 vídeos → 4 vídeos", com data, hora e quem mudou. Quando a meta atual não bate com a última entrada (mudança feita pelo Flutter), aparece no topo "Agora: N vídeos · Mudada fora deste app, sem data registrada. Vale a partir deste mês." Sem histórico: "Nenhuma mudança registrada. A meta atual vale para todos os meses."
+- **Campo Meta na ficha** (só na ficha de quem já existe, não no cadastro novo): ajuda "0 = sem meta. A meta nova já vale para este mês; os meses fechados continuam com a meta de cada um."
+- **Parceiro (Início e Vídeos)** e **painel do admin ("Abaixo da meta em <mês>")**: os números "n de m" usam a meta de cada mês. Na aba Vídeos do parceiro, a nota embaixo diz "Cada mês vale com a meta que tinha."
+- **Gráfico de envios** (ficha e Vídeos do parceiro): a linha tracejada acompanha a meta de cada mês, em degrau quando ela mudou, e não passa pelos meses anteriores ao do cadastro. O rótulo "Meta N" fica só na ponta direita (meta do mês corrente), para não cobrir os números das barras; quando houve mudança no período, uma linha embaixo resume: "Meta mês a mês: 3 até set/2026 · 4 desde out/2026". "Ver em tabela" ganha a coluna Meta.
 
 ## Critérios de aceite
 
@@ -52,6 +52,11 @@ Hoje é 15/12/2026 nos exemplos. O parceiro foi cadastrado em 20/08/2026 (setemb
 - Recuperar mudanças antigas, feitas antes desta funcionalidade ou pelo Flutter.
 - Mudar o app Flutter.
 
+## Limites conhecidos
+
+- Não deu para conferir no app FlutterFlow se a ficha é salva com `set` sem merge. Se for, uma gravação pelo Flutter apaga o histórico, e o app volta a usar a meta atual para todos os meses (critério 6) até a próxima mudança feita aqui.
+- A hora da mudança vem do relógio do computador do admin (ver o plano).
+
 ## Perguntas
 
-Nenhuma pendente de negócio. Os itens *(proposta)* acima precisam do ok de quem decide.
+Nenhuma pendente.

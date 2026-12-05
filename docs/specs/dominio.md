@@ -16,6 +16,7 @@
 | **Reenvio** | Novo envio de um vídeo recusado, ligado a ele (`reenvio_de`). |
 | **Pauta** | Sugestão de tema que o admin faz para um parceiro (`sugestao_videos`). |
 | **Meta** | Quantos vídeos por mês o parceiro se compromete a enviar. |
+| **Histórico de meta** | Lista das mudanças de meta feitas por este app (`historico_meta` na ficha): de, para, quando e quem. Define a meta de cada mês fechado (MET-06). |
 | **Mês fechado** | Mês civil que já acabou. Só mês fechado pode ficar "abaixo da meta". |
 | **Cupom** | Código de indicação de um parceiro para um produto de cupom, com validade e meta de vendas (`ticket`). |
 | **Produto dado** | Produto que o parceiro recebeu como benefício (`produtos`, ligado à ficha). |
@@ -38,7 +39,7 @@ Fonte: `src/lib/papeis.ts`. A Conta (`/conta`) é de todos.
 
 | Coleção | Conteúdo | Quem lê | Quem grava |
 |---|---|---|---|
-| `User` | Cadastro: papel, meta, contrato, termo, situação | a própria pessoa, equipe | admin; a pessoa só perfil, termo e último acesso |
+| `User` | Cadastro: papel, meta e histórico de meta, contrato, termo, situação | a própria pessoa, equipe | admin; a pessoa só perfil, termo e último acesso |
 | `Video` | Vídeos e todo o fluxo | equipe, o dono | parceiro cria; admin tudo; gestor só transições da edição |
 | `sugestao_videos` | Pautas | admin, o parceiro da pauta | admin; o parceiro só marca `feito` |
 | `ticket` | Cupons | admin, o dono | admin |
