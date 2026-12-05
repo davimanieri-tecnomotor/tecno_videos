@@ -213,7 +213,6 @@ O projeto segue desenvolvimento guiado por especificação: as regras de negóci
 
 - Contra a produção só foram abertas telas para prints, o que grava apenas o último acesso da conta usada. Nenhum fluxo de escrita foi testado lá, e as regras novas não foram publicadas.
 - Não há backend (Admin SDK ou Functions). A conta nova é criada por um app secundário do Firebase no navegador do admin, e não dá para apagar contas do Auth pelo app.
-- Não há histórico de meta: mudar a meta muda a cobrança dos meses passados.
 - Métricas de rede continuam como array em `rede_social.historico`, agora com `arrayUnion` (sem regravar o array inteiro), mas não em subcoleção (recomendação 14.2.8).
 - Sem testes automatizados de interface. Os fluxos foram conferidos à mão no navegador, contra os emuladores, com cada perfil do seed, inclusive em tela de iPhone e de Android emulada no Chrome. **[SUPOSIÇÃO]** Em aparelho real (Safari do iOS, Chrome do Android) ainda não foi testado; para verificar, abra o site publicado no celular e instale.
 - Fonte Paralucent não incluída.
